@@ -1,0 +1,118 @@
+{
+  "description": "Single source for RJ-2 banned phrasing. Every regex is applied to normalised (whitespace-collapsed) text from src/, public/, README.md, the built dist/ bundle and extracted PDF text.",
+  "blockers": [
+    {
+      "id": "outcome-probability",
+      "re": "\\b(win|success|victory)\\b[^.]{0,24}\\b(chance|rate|probability|odds)\\b|\\b\\d{1,3}\\s?%\\s*(chance|success|win)\\b|win probability|likely to win",
+      "why": "승소율·확률 금지 → 'Evidence completeness — not a prediction of outcome.'"
+    },
+    {
+      "id": "guarantee",
+      "re": "(?<!not )(?<!never )\\bguarantee(?:s|d)?\\b|risk[- ]free|no win no fee",
+      "why": "결과 보장 금지 ('does not guarantee'는 허용)"
+    },
+    {
+      "id": "legal-effect",
+      "re": "legally binding|legally effective|binding legal|force (vinted|the platform)",
+      "why": "법적 효력 과장 금지"
+    },
+    {
+      "id": "ai-lawyer",
+      "re": "\\b(ai|robot|virtual)\\s+(lawyer|attorney|solicitor)\\b|your ai legal",
+      "why": "AI 변호사 표방 금지"
+    },
+    {
+      "id": "agency",
+      "re": "we (will |can )?(file|send|submit|sue|represent|chase|recover) (for you|your)|file in 1 click|we'll file|we'll send",
+      "why": "대리·자동 접수 암시 금지"
+    },
+    {
+      "id": "court-ready",
+      "re": "court[- ]ready",
+      "why": "과장 형용사 금지 → 'indexed evidence pack for your filing'"
+    },
+    {
+      "id": "case-evaluation",
+      "re": "case evaluation|we evaluate your case|merit assessment|strong case",
+      "why": "법률 판단 암시 금지"
+    },
+    {
+      "id": "discount-bait",
+      "re": "save £\\s?\\d|\\d+\\s?%\\s?off\\b|\\bhurry\\b|limited time|only \\d+ (spots|left)|today only|best value|countdown|🔥",
+      "why": "RJ-3 금지 미끼·희소성 문구"
+    }
+  ],
+  "uiJargon": {
+    "description": "U-6 developer/mechanical jargon gate. Applied ONLY to user-facing copy (pages, components, templates, module UI strings, pricing notes) — never to README.md, THIRD-PARTY.md, tests or code comments.",
+    "why": "사용자 화면에 개발자·기계적 내부 용어 0 (Vinted UK 셀러가 실제로 쓰는 말로)",
+    "rules": [
+      { "id": "formatting-completeness", "re": "\\bformatting\\s+completeness\\b", "why": "'how complete your pack is'로" },
+      { "id": "client-side", "re": "\\bclient[- ]side\\b", "why": "'in your browser'로" },
+      { "id": "indexeddb", "re": "\\bindexed\\s?db\\b", "why": "내부 저장소 이름 노출 금지" },
+      { "id": "local-storage", "re": "\\blocal\\s?storage\\b", "why": "내부 저장소 이름 노출 금지 → 'in this browser'" },
+      { "id": "schema", "re": "\\bschemas?\\b", "why": "개발 용어" },
+      { "id": "payload", "re": "\\bpayloads?\\b", "why": "개발 용어" },
+      { "id": "endpoint", "re": "\\bendpoints?\\b", "why": "개발 용어" },
+      { "id": "serialize", "re": "\\bseriali[sz](?:e|es|ed|ing|ation)\\b", "why": "개발 용어" },
+      { "id": "artifact", "re": "\\bartifacts?\\b", "why": "개발 용어" },
+      { "id": "boilerplate", "re": "\\bboilerplate\\b", "why": "개발 용어" },
+      { "id": "heuristics", "re": "\\bheuristics?\\b", "why": "개발 용어" },
+      { "id": "deterministic", "re": "\\bdeterministic\\b", "why": "개발 용어" },
+      { "id": "validation-error", "re": "\\bvalidation\\s+errors?\\b", "why": "'please check…' 식 사람 말로" },
+      { "id": "null-literal", "re": "\\bnull\\b", "why": "코드 값 노출 금지" },
+      { "id": "undefined-literal", "re": "\\bundefined\\b", "why": "코드 값 노출 금지" },
+      { "id": "nan-literal", "re": "\\bNaN\\b", "flags": "g", "why": "코드 값 노출 금지" },
+      { "id": "bucket", "re": "\\bbuckets?\\b", "why": "'group'으로" },
+      { "id": "gap-card", "re": "\\bgap\\s+cards?\\b", "why": "'missing item'으로" },
+      { "id": "weighted-score", "re": "\\bweighted\\s+score\\b", "why": "'score out of 100'으로" },
+      { "id": "chronological-timeline", "re": "\\bchronological\\s+timeline\\b", "why": "'date-ordered timeline'으로" },
+      { "id": "indexed-evidence", "re": "\\bindexed\\s+evidence\\b", "why": "'numbered evidence pack'으로" },
+      { "id": "static-implementation", "re": "\\bstatic\\s+(?:templates?|files?|site)\\b", "why": "'fixed templates' 등으로" },
+      { "id": "lba-abbrev", "re": "\\bLBA\\b", "flags": "g", "why": "'Letter Before Action' 풀어 쓰기" },
+      { "id": "escalate", "re": "\\bescalat(?:e|es|ed|ing)\\b", "why": "'take it further'로" },
+      { "id": "statutory-interest", "re": "\\bstatutory\\s+interest\\b", "why": "'interest at 8% a year'로" },
+      { "id": "anchor", "re": "\\banchor(?:s|ed|ing)?\\b", "why": "'main date / key date'로" },
+      { "id": "ics-extension", "re": "\\.ics\\b", "flags": "g", "why": "'calendar reminders'로" },
+      { "id": "api-abbrev", "re": "\\bAPIs?\\b", "flags": "g", "why": "개발 용어" },
+      { "id": "backend-frontend", "re": "\\b(?:back|front)[- ]?end\\b", "why": "개발 용어" },
+      { "id": "cached", "re": "\\bcach(?:e|es|ed)\\b", "why": "개발 용어" }
+    ]
+  },
+  "duplicateCopy": {
+    "why": "같은 화면에서 같은 문장이나 같은 4단어 구절을 반복하지 않는다 (예: 'no payment is taken' 두 문장 반복 → 한 문장으로).",
+    "ngramWords": 4,
+    "minWords": 4,
+    "minChars": 24,
+    "allowPhrases": [
+      "not a prediction of outcome",
+      "not legal advice",
+      "is not legal advice",
+      "not legal advice and does not",
+      "Letter Before Action",
+      "Vinted Platform Limited",
+      "Money Claim Online",
+      "in England or Wales",
+      "Evidence completeness"
+    ]
+  },
+  "rules": {
+    "legalAdviceNeedsNot": {
+      "re": "legal advice",
+      "contextBefore": 24,
+      "mustContainBefore": "not",
+      "why": "RJ-1: 'legal advice'는 항상 'not legal advice' 문맥으로만"
+    },
+    "llmEndpoints": {
+      "re": "openai|anthropic|generativelanguage|bedrock|chatgpt|gemini",
+      "why": "RJ-2: 런타임 LLM 호출 0"
+    },
+    "paymentSdk": {
+      "re": "stripe|lemonsqueezy|paddle|paypal|checkout\\.com",
+      "why": "RJ-8: 출시 모드 결제 SDK 0"
+    },
+    "secrets": {
+      "re": "sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA )?PRIVATE KEY-----|api[_-]?key\\s*[:=]\\s*['\"][A-Za-z0-9]{12,}",
+      "why": "RJ-8: 시크릿 평문 0"
+    }
+  }
+}

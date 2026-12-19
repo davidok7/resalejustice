@@ -1,0 +1,33 @@
+{
+  "jurisdiction": "england-wales",
+  "verifiedAt": "2026-12-20",
+  "reviewBy": "2027-03-20",
+  "decisionDisclaimer": "Which defendant is right for your situation depends on your contract and the facts. This is general information, not legal advice. Consider Citizens Advice or a solicitor.",
+  "paths": [
+    {
+      "id": "buyer",
+      "title": "Claim against the buyer",
+      "whenToUse": "Use this only if you know the buyer's full name and have a postal address in England or Wales.",
+      "recipient": { "name": "{{buyer.name}}", "address": "{{buyer.address}}" },
+      "mcolEligibilityNote": "MCOL can only be used when the defendant lives in England or Wales. If the buyer's address is elsewhere, MCOL is not available for that defendant.",
+      "limitations": "Vinted does not normally show the buyer's name or address to the seller. Without both, you cannot use this path.",
+      "officialSources": ["https://www.gov.uk/make-court-claim-for-money"]
+    },
+    {
+      "id": "platform",
+      "title": "Claim against Vinted Platform Limited",
+      "whenToUse": "Use this when you don't have the buyer's details. Vinted is a company registered in England.",
+      "recipient": {
+        "name": "Vinted Platform Limited",
+        "address": "5 New Street Square, London EC4A 3TW, United Kingdom",
+        "companyNumber": "15015234"
+      },
+      "mcolEligibilityNote": "Registered in England and Wales, so the address is in England for MCOL purposes. Check the current company details on Companies House first.",
+      "limitations": "Whether Vinted is the right defendant for your situation is for the court to decide. This tool does not decide it for you.",
+      "officialSources": [
+        "https://find-and-update.company-information.service.gov.uk/company/15015234",
+        "https://www.gov.uk/make-court-claim-for-money"
+      ]
+    }
+  ]
+}

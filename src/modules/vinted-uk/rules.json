@@ -1,0 +1,110 @@
+{
+  "moduleId": "vinted-uk",
+  "version": "2.0.0",
+  "verifiedAt": "2026-12-20",
+  "reviewBy": "2027-03-20",
+  "rules": [
+    {
+      "id": "vinted.decision_message",
+      "title": "Vinted's decision message with a date",
+      "shortTitle": "Vinted decision message",
+      "severity": "essential",
+      "weight": 3,
+      "matches": { "type": ["decision-message"], "textIncludes": ["decision is final", "final decision"] },
+      "why": "The decision date is the key date in your timeline, and the message is quoted in your letter.",
+      "howToGet": "Screenshot the order issue thread or the decision email, with the date visible."
+    },
+    {
+      "id": "vinted.payout",
+      "title": "Order or payout statement showing the amount",
+      "shortTitle": "Order / payout statement",
+      "severity": "essential",
+      "weight": 3,
+      "matches": { "type": ["payout"] },
+      "why": "Shows what the order was worth and what you were paid, which sets the claim amount.",
+      "howToGet": "Screenshot your Vinted balance statement, order receipt or bank transaction."
+    },
+    {
+      "id": "vinted.listing_photos",
+      "title": "Listing photos showing the item and its condition",
+      "shortTitle": "Listing photos",
+      "severity": "essential",
+      "weight": 3,
+      "matches": { "type": ["listing-photo"] },
+      "why": "Shows the item you sent matched what you advertised.",
+      "howToGet": "Use the original photos from your listing, or take fresh screenshots of the listing page."
+    },
+    {
+      "id": "vinted.dropoff_receipt",
+      "title": "Drop-off receipt showing the parcel's weight",
+      "shortTitle": "Drop-off receipt (weight)",
+      "severity": "essential",
+      "weight": 3,
+      "matches": { "type": ["dropoff-receipt", "weight"] },
+      "why": "Carrier receipts often show a weight band. It is the simplest proof that the correct item left your hands.",
+      "howToGet": "Use your carrier drop-off receipt, app screenshot or QR drop-off record.",
+      "quoteInLetter": true
+    },
+    {
+      "id": "vinted.tracking",
+      "title": "Courier tracking showing delivery",
+      "shortTitle": "Tracking showing delivery",
+      "severity": "essential",
+      "weight": 3,
+      "matches": { "type": ["tracking"] },
+      "why": "Delivery is the starting point of most Vinted disputes.",
+      "howToGet": "Screenshot the carrier tracking page showing the delivery date, time and recipient."
+    },
+    {
+      "id": "vinted.packing",
+      "title": "Photos of the packed parcel",
+      "shortTitle": "Packed parcel photos",
+      "severity": "recommended",
+      "weight": 1,
+      "matches": { "type": ["packing"] },
+      "why": "Shows how the parcel was packed, labelled and sealed before you handed it over.",
+      "howToGet": "Use any photo or video taken before drop-off. Check your phone's camera roll."
+    },
+    {
+      "id": "vinted.support_thread",
+      "title": "Full Vinted Support thread",
+      "shortTitle": "Vinted Support thread",
+      "severity": "recommended",
+      "weight": 1,
+      "matches": { "type": ["support-thread"] },
+      "why": "Shows you went through Vinted's own process before taking it further.",
+      "howToGet": "Save the whole in-app support thread as screenshots or a PDF."
+    },
+    {
+      "id": "vinted.email_legal",
+      "title": "Copy of your email to Vinted",
+      "shortTitle": "Copy of email to Vinted",
+      "severity": "recommended",
+      "weight": 1,
+      "matches": { "type": ["email-to-platform"] },
+      "why": "Shows you gave the platform a chance to respond before court.",
+      "howToGet": "Screenshot the sent email with the recipient and date visible. Confirm the address on Vinted's own help page first."
+    },
+    {
+      "id": "vinted.buyer_chat",
+      "title": "Buyer messages and admissions",
+      "shortTitle": "Buyer chat",
+      "severity": "recommended",
+      "weight": 1,
+      "matches": { "type": ["chat"] },
+      "why": "Messages from the buyer can show contradictions or admissions.",
+      "howToGet": "Screenshot the Vinted chat, with the dates visible."
+    },
+    {
+      "id": "vinted.return_proof",
+      "title": "Return delivery or item condition proof",
+      "shortTitle": "Return proof",
+      "severity": "recommended",
+      "weight": 1,
+      "matches": { "type": ["return-proof"] },
+      "why": "Shows the condition of the item when it came back to you.",
+      "howToGet": "Use the return tracking and photos taken when you opened the parcel.",
+      "appliesTo": { "outcomes": ["refunded-returned-damaged"] }
+    }
+  ]
+}

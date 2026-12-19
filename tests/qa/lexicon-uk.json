@@ -1,0 +1,35 @@
+{
+  "description": "RJ-6 British English and plain-English lexicon. Applied to user-facing strings extracted from src/pages, src/components and templates.",
+  "americanisms": [
+    { "re": "\\bcolor\\b", "to": "colour" },
+    { "re": "\\bcenter\\b(?!\\s*-)", "to": "centre" },
+    { "re": "\\borganization\\b", "to": "organisation" },
+    { "re": "\\bauthorize[d]?\\b", "to": "authorise" },
+    { "re": "\\brecognize[d]?\\b", "to": "recognise" },
+    { "re": "\\bapologize[d]?\\b", "to": "apologise" },
+    { "re": "\\$\\d", "to": "£ (GBP only)" }
+  ],
+  "jargon": [
+    "hereinafter",
+    "hereto",
+    "hereby",
+    "aforementioned",
+    "witnesseth",
+    "pursuant to",
+    "in witness whereof",
+    "forthwith",
+    "notwithstanding",
+    "duly"
+  ],
+  "translationese": [
+    "please kindly",
+    "we would like to inform",
+    "it is possible to",
+    "in order to",
+    "regarding to",
+    "the following items are",
+    "kindly be advised"
+  ],
+  "uiShallRe": "\\bshall\\b",
+  "bannedJargonInUi": ["dispute kit", "document bundle", "customer service", "\\bCS\\b"]
+}

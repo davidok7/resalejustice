@@ -1,0 +1,8 @@
+{
+  "mobile": [
+    { "width": 360, "height": 640 },
+    { "width": 390, "height": 844 },
+    { "width": 412, "height": 915 }
+  ],
+  "desktop": { "width": 1280, "height": 800 }
+}

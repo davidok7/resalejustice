@@ -1,0 +1,53 @@
+{
+  "id": "vinted-uk",
+  "version": "2.0.0",
+  "status": "active",
+  "platformName": "Vinted UK",
+  "currency": "GBP",
+  "jurisdictions": [
+    { "id": "england-wales", "name": "England & Wales", "courtRoute": "Money Claim Online (MCOL)" }
+  ],
+  "defendant": {
+    "legalName": "Vinted Platform Limited",
+    "address": "5 New Street Square, London EC4A 3TW, United Kingdom",
+    "companyNumber": "15015234",
+    "sourceUrl": "https://find-and-update.company-information.service.gov.uk/company/15015234"
+  },
+  "outcomes": [
+    { "id": "refunded-buyer-kept", "label": "Buyer refunded — item kept" },
+    { "id": "refunded-returned-damaged", "label": "Buyer refunded — item returned damaged or lost" },
+    { "id": "account-blocked", "label": "Account blocked" },
+    { "id": "other", "label": "Other" }
+  ],
+  "evidenceTypes": [
+    { "id": "decision-message", "label": "Vinted decision message" },
+    { "id": "payout", "label": "Order / payout statement" },
+    { "id": "listing-photo", "label": "Listing photo" },
+    { "id": "dropoff-receipt", "label": "Drop-off receipt" },
+    { "id": "weight", "label": "Weight record" },
+    { "id": "tracking", "label": "Courier tracking" },
+    { "id": "packing", "label": "Packed parcel photo" },
+    { "id": "support-thread", "label": "Vinted Support thread" },
+    { "id": "email-to-platform", "label": "Email to Vinted" },
+    { "id": "chat", "label": "Buyer chat" },
+    { "id": "return-proof", "label": "Return proof" },
+    { "id": "other", "label": "Other evidence" }
+  ],
+  "wantedOptions": [
+    { "id": "refund", "label": "Refund of the amount lost" },
+    { "id": "return", "label": "Return of the item" },
+    { "id": "both", "label": "Both" }
+  ],
+  "verifiedAt": "2026-12-20",
+  "reviewBy": "2027-03-20",
+  "sourceUrl": "https://www.vinted.co.uk/terms_and_conditions",
+  "ruleSetPath": "rules.json",
+  "filingPath": "filing.england-wales.json",
+  "partiesPath": "parties.england-wales.json",
+  "templates": {
+    "letter": "templates/letter-before-action.en.ts",
+    "evidencePack": "templates/evidence-pack.en.ts",
+    "supportMessage": "templates/support-first-message.en.ts",
+    "timelineLabels": "templates/timeline-labels.en.ts"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "firstViewport": [
+    "evidence pack formatter & timeline builder",
+    "for vinted uk sellers",
+    "not legal advice",
+    "free evidence check",
+    "standard £19",
+    "early £12",
+    "no payment is taken",
+    "files stay in your browser"
+  ],
+  "official": {
+    "govukUrl": "https://www.gov.uk/make-court-claim-for-money",
+    "verifiedAt": "2026-12-20",
+    "verifiedLabel": "Fees checked 2026-12-20 against GOV.UK EX50 · Confirm on gov.uk before paying",
+    "defendantName": "Vinted Platform Limited",
+    "defendantAddress": "5 New Street Square, London EC4A 3TW, United Kingdom",
+    "companyNumber": "15015234"
+  },
+  "scoreCaption": "Evidence completeness — not a prediction of outcome.",
+  "footerDisclaimer": "Prepared with ResaleJustice — an evidence pack formatter. Not legal advice. Review and edit before sending."
+}

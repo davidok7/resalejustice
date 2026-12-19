@@ -1,0 +1,14 @@
+{
+  "currency": "GBP",
+  "standard": 19,
+  "early": 12,
+  "discountPct": 37,
+  "label": "Standard £19 → Early £12",
+  "labelWithPct": "Standard £19 → Early £12 (-37%)",
+  "notes": {
+    "launchFree": "During launch the full pack is free — no payment is taken on this page.",
+    "launchPricingNote": "Free during launch — nothing to pay today.",
+    "earlyApplies": "Early price applies when payments open (may change)."
+  },
+  "launchMode": "free"
+}

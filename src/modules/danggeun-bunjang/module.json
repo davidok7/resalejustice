@@ -1,0 +1,11 @@
+{
+  "id": "danggeun-bunjang",
+  "version": "0.1.0",
+  "status": "roadmap",
+  "platformName": "Daangn & Bunjang (Korea)",
+  "currency": "KRW",
+  "jurisdictions": [{ "id": "kr-small-claims", "name": "Republic of Korea (roadmap)", "courtRoute": "Small claims division" }],
+  "note": "Roadmap only. Not implemented. Needs a Korean font subset and official fee confirmation first.",
+  "verifiedAt": "2026-12-20",
+  "reviewBy": "2027-03-20"
+}

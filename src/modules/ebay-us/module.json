@@ -1,0 +1,11 @@
+{
+  "id": "ebay-us",
+  "version": "0.1.0",
+  "status": "roadmap",
+  "platformName": "eBay US",
+  "currency": "USD",
+  "jurisdictions": [{ "id": "us-state-small-claims", "name": "US state small claims (roadmap)", "courtRoute": "State small claims court" }],
+  "note": "Roadmap only. Not implemented. US small claims rules differ by state, so each state would be its own module.",
+  "verifiedAt": "2026-12-20",
+  "reviewBy": "2027-03-20"
+}

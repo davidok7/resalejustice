@@ -1,0 +1,54 @@
+{
+  "id": "england-wales",
+  "jurisdiction": "england-wales",
+  "routeName": "Money Claim Online (MCOL) — County Court money claim",
+  "officialUrl": "https://www.gov.uk/make-court-claim-for-money",
+  "officialLabel": "gov.uk/make-court-claim-for-money",
+  "paperRoute": {
+    "form": "N1",
+    "address": "Civil National Business Centre, St Katharine's House, 21-27 St Katharine's Street, Northampton NN1 2LH"
+  },
+  "eligibility": [
+    "Fixed sum claim under £100,000 (MCOL maximum is £99,999.99)",
+    "One claimant and no more than two defendants",
+    "The defendant has an address in England or Wales",
+    "The claimant has a UK address",
+    "Not a claim against a government department"
+  ],
+  "issueFeeBands": [
+    { "max": 300, "fee": 35 },
+    { "max": 500, "fee": 50 },
+    { "max": 1000, "fee": 70 },
+    { "max": 1500, "fee": 80 },
+    { "max": 3000, "fee": 115 },
+    { "max": 5000, "fee": 205 },
+    { "max": 10000, "fee": 455 },
+    { "max": 200000, "feePercent": 5 }
+  ],
+  "hearingFeeBands": [
+    { "max": 300, "fee": 27 },
+    { "max": 500, "fee": 59 },
+    { "max": 1000, "fee": 85 },
+    { "max": 1500, "fee": 123 },
+    { "max": 3000, "fee": 181 },
+    { "max": null, "fee": 346 }
+  ],
+  "interest": {
+    "ratePercent": 8,
+    "from": "the date the money became due",
+    "optionalDefault": false,
+    "note": "Optional sentence only. Check the current position with the court before you rely on it.",
+    "reference": "County Courts Act 1984 s.69"
+  },
+  "preAction": { "letterBeforeClaimDays": 14 },
+  "smallClaimsTrackLimit": 10000,
+  "verifiedAt": "2026-12-20",
+  "reviewBy": "2027-03-20",
+  "sourceUrl": "https://www.gov.uk/government/publications/fees-in-the-civil-and-family-courts-main-fees-ex50/civil-court-fees-ex50",
+  "verifiedLabel": "Fees checked 2026-12-20 against GOV.UK EX50 · Confirm on gov.uk before paying",
+  "notes": [
+    "Issue fees are the same online (MCOL) and on paper (Form N1).",
+    "The claim amount includes interest, so check the band boundary.",
+    "If no amount is stated, the £10,000 band applies."
+  ]
+}
