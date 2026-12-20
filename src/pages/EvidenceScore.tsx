@@ -103,7 +103,8 @@ function RuleCard({
       {status !== 'on-file' && status !== 'not-provided' ? (
         <>
           <p className="rule-how">
-            <strong>Where to find it:</strong> {rule.howToGet}
+            <strong>Where to find it:</strong>
+            <span className="rule-how-text">{rule.howToGet}</span>
           </p>
           <div className="rule-actions">
             <button

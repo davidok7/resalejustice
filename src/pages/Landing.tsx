@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
+import { HeroPreview } from '../components/HeroPreview';
 import { Icon } from '../components/icons';
-import { ScoreRing } from '../components/ScoreRing';
 import { PRICE_LABEL, PRICE_NOTES, PRICING } from '../config/pricing';
 import { loadSampleCase } from '../lib/sampleLoader';
 import { useToast } from '../store/useToast';
@@ -110,34 +110,8 @@ export default function Landing() {
             </ul>
           </div>
 
-          <div className="hero-visual" aria-hidden="true">
-            <div className="hero-card">
-              <div className="hero-card-top">
-                <span className="hero-card-kicker">Sample case preview</span>
-                <span className="hero-card-ref">VNT-4821-7730</span>
-              </div>
-              <div className="hero-card-score">
-                <ScoreRing score={74} tier="almost" size={106} stroke={10} />
-                <div className="hero-card-score-copy">
-                  <div className="hero-card-label">Almost there</div>
-                  <div className="hero-card-caption">Evidence completeness — not a prediction of outcome.</div>
-                  <div className="hero-card-count">6 of 9 key items on file</div>
-                </div>
-              </div>
-              <ul className="hero-list">
-                <li className="ok"><span className="dot" />Vinted decision message <em>E6</em></li>
-                <li className="ok"><span className="dot" />Listing photos <em>E1</em></li>
-                <li className="ok"><span className="dot" />Drop-off receipt (4.2 kg) <em>E2</em></li>
-                <li className="ok"><span className="dot" />Tracking showing delivery <em>E4</em></li>
-                <li className="miss"><span className="dot" />Order / payout statement <em>Missing</em></li>
-                <li className="warn"><span className="dot" />Vinted Support thread <em>Recommended</em></li>
-              </ul>
-              <div className="hero-tl">
-                <div><b>E1</b><span>3 Oct</span>Listing photo</div>
-                <div><b>E2</b><span>5 Oct</span>Drop-off receipt — 4.2 kg</div>
-                <div><b>E4</b><span>8 Oct</span>Delivered 14:22</div>
-              </div>
-            </div>
+          <div className="hero-visual">
+            <HeroPreview />
           </div>
         </div>
       </section>
@@ -154,6 +128,59 @@ export default function Landing() {
               upvotes). Most sellers never get that far — not because they are wrong, but because sorting screenshots,
               receipts and dates is tedious.
             </p>
+          </div>
+          <div className="story-strip">
+            <figure className="story-shot">
+              <div className="story-img-wrap">
+                <img
+                  src="/images/evidence-desk.jpg"
+                  alt="A torn-open parcel box, packing paper and receipts on a home table, with a hand held in frustration"
+                  width={964}
+                  height={723}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="story-step" aria-hidden="true">1</span>
+              </div>
+              <figcaption>
+                <strong>The dispute lands</strong>
+                <span>Receipts, packaging and messages, all over the table</span>
+              </figcaption>
+            </figure>
+            <figure className="story-shot">
+              <div className="story-img-wrap">
+                <img
+                  src="/images/parcel-prep.jpg"
+                  alt="A hand photographing a receipt with a phone beside a taped parcel box and a folded wool coat"
+                  width={964}
+                  height={723}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="story-step" aria-hidden="true">2</span>
+              </div>
+              <figcaption>
+                <strong>Photograph what you have</strong>
+                <span>Snap the receipt and the parcel as you go</span>
+              </figcaption>
+            </figure>
+            <figure className="story-shot">
+              <div className="story-img-wrap">
+                <img
+                  src="/images/dropoff-receipt.jpg"
+                  alt="A tidy stack of printed pages with coloured index tabs, a laptop, a phone and a drop-off receipt lined up on a cleared table"
+                  width={964}
+                  height={723}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span className="story-step" aria-hidden="true">3</span>
+              </div>
+              <figcaption>
+                <strong>Your pack, in order</strong>
+                <span>Numbered pages, dates and deadlines, ready to attach</span>
+              </figcaption>
+            </figure>
           </div>
           <div className="why-grid">
             <article className="card why-quote">

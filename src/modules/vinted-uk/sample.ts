@@ -71,7 +71,7 @@ export const SAMPLE_FILES: SampleFileDef[] = [
     label: 'Vinted decision message',
     date: '2026-10-16',
     dateSource: 'filename',
-    note: 'Vinted Support closes the case as final.',
+    note: 'Vinted Support message closing the case.',
   },
 ];
 
