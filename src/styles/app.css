@@ -5655,7 +5655,10 @@ textarea.input {
   max-width: 480px;
 }
 
-@media (min-width: 980px) {
+/* v1.2.2: the web composition is used on wide screens AND on landscape
+   tablets/foldables (>= 700px wide, landscape). Portrait tablets (<= 979px and
+   portrait) and narrow phones (<= 699px) keep the mobile stack below. */
+@media (min-width: 980px), (min-width: 700px) and (orientation: landscape) {
   .hero.hero-v121 {
     padding: 58px 0 36px;
     min-height: calc(100vh - 61px);
@@ -5674,10 +5677,140 @@ textarea.input {
     padding: 14px 18px;
     border-radius: 22px;
   }
+  /* v1.2.2: show the whole 16:9 illustration, anchored right, instead of a
+     cover crop. On 980–1439px the hero is taller than 16:9 and the old cover
+     crop pushed the 89/100 ring off the right edge; `contain` keeps
+     60s → E1–E3 · 89/100 in frame at every width (navy edges melt into the
+     hero background under the mask + scrim). */
+  .hero-bg-img {
+    object-fit: contain;
+    object-position: 100% 50%;
+  }
 }
 
-/* -------------------------------------------- Mobile fold (<= 979px) */
-@media (max-width: 979px) {
+/* --------------- Landscape tablet / foldable (700–979px wide, landscape) ---
+   Same web composition as desktop — copy on the left, full-bleed key visual
+   on the right — sized as a faithful miniature of the desktop hero (vw-based
+   type and spacing) so the whole story (60s → E1–E3 · 89/100) stays in view
+   and uncut on shorter, wider screens. The backdrop uses `contain`, anchored
+   right (set in the web composition block above), so the 16:9 illustration
+   is never cropped (its navy edges melt into the hero background). */
+@media (min-width: 700px) and (max-width: 979px) and (orientation: landscape) {
+  .hero.hero-v121 {
+    padding: clamp(14px, 2.4vh, 26px) 0 clamp(12px, 2vh, 20px);
+  }
+  .hero-v121 .hero-grid {
+    row-gap: clamp(12px, 2.2vh, 22px);
+  }
+  .hero-v121 .hero-copy {
+    max-width: 44vw;
+  }
+  .hero-v121 .eyebrow {
+    font-size: 11.5px;
+    line-height: 1.35;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+  }
+  .hero-v121 .hero-h1 {
+    font-size: clamp(27px, 3.9vw, 40px);
+    line-height: 1.06;
+    margin-bottom: 8px;
+  }
+  .hero-v121 .hero-sub {
+    font-size: clamp(12.5px, 1.5vw, 14.5px);
+    line-height: 1.46;
+    margin-bottom: 10px;
+  }
+  .hero-v121 .hero-ctas {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .hero-v121 .hero-ctas .btn {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+  .hero-v121 .hero-price {
+    font-size: 12.5px;
+    margin-bottom: 3px;
+  }
+  .hero-v121 .hero-note {
+    font-size: 11.5px;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .hero-v121 .hero-trust {
+    font-size: 11.5px;
+    gap: 4px 12px;
+  }
+  .hero-v121 .hero-trust svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* 3-step flow sits in one row, as on desktop */
+  .hero-v121 .hero-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 6px 14px;
+  }
+  .hero-v121 .flow-step {
+    padding: 3px 10px;
+    gap: 10px;
+  }
+  .hero-v121 .flow-step:first-child {
+    padding-left: 4px;
+  }
+  .hero-v121 .flow-step + .flow-step {
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .hero-v121 .flow-num {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+  .hero-v121 .flow-text strong {
+    font-size: 13px;
+  }
+  .hero-v121 .flow-text em {
+    font-size: 11px;
+  }
+  .hero-v121 .flow-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #0d1b2a;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #6ee7d3;
+    z-index: 2;
+  }
+}
+
+/* --------------- Narrower desktop widths (980–1199px, e.g. a tablet in
+   landscape): a slightly smaller headline keeps the copy clear of the 60s
+   marker of the key visual. */
+@media (min-width: 980px) and (max-width: 1199px) {
+  .hero-v121 .hero-copy {
+    max-width: 520px;
+  }
+  .hero-v121 .hero-h1 {
+    font-size: clamp(40px, 4.4vw, 52px);
+  }
+  .hero-v121 .hero-sub {
+    font-size: 14.5px;
+  }
+}
+
+/* -------------------------------------------- Mobile fold (<= 699px or <= 979px portrait) */
+@media (max-width: 699px), (max-width: 979px) and (orientation: portrait) {
   .hero.hero-v121 {
     /* Height of the key-visual band under the copy (v1.2.1a): the grid reserves
        exactly this much, the image fills it, and the scrim clears it. It shrinks
@@ -5813,18 +5946,39 @@ textarea.input {
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
   }
-  /* The scrim stays solid navy behind the copy and clears inside the band, so the
-     visual is not dimmed (copy contrast stays on solid navy = WCAG AA). Only the
-     top ~14% of the band blends back into the navy. */
+  /* v1.2.2: the band fills whatever the first screen leaves, so a fixed
+     --hero-band-based scrim no longer lines up with its top once the band is
+     taller (tablets, tall phones). The copy already sits on the navy hero
+     background (no overlap), so the scrim is switched off here and the band
+     gets its own top/bottom melt as a proportional overlay instead. */
   .hero-scrim {
+    display: none;
+  }
+  .hero-v121 .hero-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     background: linear-gradient(
-      0deg,
-      rgba(10, 22, 34, 0) 0px,
-      rgba(10, 22, 34, 0) calc(var(--hero-band) * 0.84),
-      rgba(10, 22, 34, 0.9) calc(var(--hero-band) * 0.985),
-      #0a1622 var(--hero-band),
+      180deg,
+      #0a1622 0%,
+      rgba(10, 22, 34, 0.72) 2%,
+      rgba(10, 22, 34, 0) 11%,
+      rgba(10, 22, 34, 0) 88%,
+      rgba(10, 22, 34, 0.5) 97%,
       #0a1622 100%
     );
+  }
+}
+
+/* ---- Portrait tablet (700–979px wide, portrait): same bottom band as phones,
+   but the band is wider than 16:9, so anchor the illustration so 60s → E1–E3
+   and the 89/100 ring stay fully in frame with some breathing room. */
+@media (min-width: 700px) and (max-width: 979px) and (orientation: portrait) {
+  .hero-bg-img {
+    inset: 0;
+    width: 100%;
+    object-position: 80% 50%;
   }
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark, Icon } from './icons';
 import { useToast } from '../store/useToast';
 import { useCaseStore } from '../store/useCaseStore';
@@ -112,6 +112,15 @@ export interface AppShellProps {
 export function AppShell({ variant = 'light', stage, backTo, tone, children }: AppShellProps) {
   const [showDisclaimer, setShowDisclaimer] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  /* v1.2.2: tapping the brand on the current page (e.g. home) is a same-route
+     Link, so the router never fires ScrollToTop. Scroll back to the top here. */
+  const onBrandClick = () => {
+    if (pathname !== '/') return;
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  };
   const storageOk = useCaseStore((s) => s.storageOk);
   const [offline, setOffline] = useState(typeof navigator !== 'undefined' ? navigator.onLine === false : false);
 
@@ -153,7 +162,7 @@ export function AppShell({ variant = 'light', stage, backTo, tone, children }: A
               <span />
             )}
           </div>
-          <Link to="/" className="brand" aria-label="ResaleJustice home">
+          <Link to="/" className="brand" aria-label="ResaleJustice home" onClick={onBrandClick}>
             <BrandMark size={32} />
             <span className="brand-name">ResaleJustice</span>
           </Link>

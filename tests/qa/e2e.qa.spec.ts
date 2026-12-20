@@ -1069,3 +1069,204 @@ test.describe('v1.2.1 full-bleed hero and restrained motion', () => {
     expectClean(o);
   });
 });
+
+/* ====================================================================== */
+/* v1.2.2 — brand scroll-to-top & landscape/tablet hero breakpoint         */
+/* ====================================================================== */
+
+/** Maps the key visual's story rects (60s pill, E1–E3, 89/100 ring) into viewport px. */
+async function keyVisualStory(page: Page) {
+  // measure the settled layout: web font loaded and hero entry animation finished
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await page.waitForTimeout(900);
+  return page.evaluate(() => {
+    const img = document.querySelector('[data-qa="hero-backdrop"] .hero-bg-img') as HTMLImageElement | null;
+    if (!img) throw new Error('hero backdrop image missing');
+    const r = img.getBoundingClientRect();
+    const s = getComputedStyle(img);
+    const nw = img.naturalWidth || 1440;
+    const nh = img.naturalHeight || 810;
+    const scale =
+      s.objectFit === 'contain'
+        ? Math.min(r.width / nw, r.height / nh)
+        : Math.max(r.width / nw, r.height / nh);
+    const dw = nw * scale;
+    const dh = nh * scale;
+    const [pxS, pyS = '50%'] = s.objectPosition.split(' ');
+    const ox = r.left + (r.width - dw) * (parseFloat(pxS) / 100);
+    const oy = r.top + (r.height - dh) * (parseFloat(pyS) / 100);
+    // story rectangles in the 1440x810 illustration
+    const story: Record<string, [number, number, number, number]> = {
+      pill60s: [646, 366, 792, 448],
+      e1toe3: [838, 270, 950, 556],
+      ring89: [1152, 124, 1321, 297],
+    };
+    const mapped: Record<string, [number, number, number, number]> = {};
+    for (const [k, [x0, y0, x1, y1]] of Object.entries(story)) {
+      mapped[k] = [ox + x0 * scale, oy + y0 * scale, ox + x1 * scale, oy + y1 * scale];
+    }
+    // glyph-level rects of the hero copy text (for overlap checks against the story)
+    const glyphs: [number, number, number, number][] = [];
+    const walker = document.createTreeWalker(document.querySelector('.hero-copy')!, NodeFilter.SHOW_TEXT);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      if (!node.textContent || !node.textContent.trim()) continue;
+      const rg = document.createRange();
+      rg.selectNodeContents(node);
+      for (const q of Array.from(rg.getClientRects())) {
+        if (q.width > 2 && q.height > 2) glyphs.push([q.left, q.top, q.right, q.bottom]);
+      }
+    }
+    const hero = document.querySelector('.hero')!.getBoundingClientRect();
+    const bg = document.querySelector('.hero-bg')!.getBoundingClientRect();
+    const flow = document.querySelector('.hero-flow')!.getBoundingClientRect();
+    const bgImg = document.querySelector('.hero-bg-img')!.getBoundingClientRect();
+    return {
+      fit: s.objectFit,
+      pos: s.objectPosition,
+      bgPosition: getComputedStyle(document.querySelector('.hero-bg')!).position,
+      vw: window.innerWidth,
+      vh: window.innerHeight,
+      overflowX: document.documentElement.scrollWidth - window.innerWidth,
+      hero: { top: hero.top, bottom: hero.bottom, left: hero.left, right: hero.right },
+      bg: { top: bg.top, bottom: bg.bottom, left: bg.left, right: bg.right },
+      bgImg: { top: bgImg.top, bottom: bgImg.bottom, left: bgImg.left, right: bgImg.right },
+      flow: { top: flow.top, bottom: flow.bottom, cols: getComputedStyle(document.querySelector('.hero-flow')!).gridTemplateColumns.split(' ').length },
+      mapped,
+      glyphs,
+      imgVisible: bgImg.width > 0 && bgImg.height > 0,
+    };
+  });
+}
+
+/** Area (px^2) where hero copy glyphs overlap a story rect; tiny tolerance ignores line-box padding. */
+function glyphOverlapArea(glyphs: [number, number, number, number][], rect: [number, number, number, number], tol = 3): number {
+  const [rx0, ry0, rx1, ry1] = [rect[0] + tol, rect[1] + tol, rect[2] - tol, rect[3] - tol];
+  let area = 0;
+  for (const [gx0, gy0, gx1, gy1] of glyphs) {
+    const w = Math.min(gx1, rx1) - Math.max(gx0, rx0);
+    const h = Math.min(gy1, ry1) - Math.max(gy0, ry0);
+    if (w > 0 && h > 0) area += w * h;
+  }
+  return area;
+}
+
+test.describe('v1.2.2 brand scroll-to-top and landscape/tablet hero breakpoint', () => {
+  test('brand logo on home scrolls back to the top (same-route click) and from another route lands home at the top', async ({ page }) => {
+    const o = observe(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 1600);
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1200);
+    const brand = page.locator('.brand');
+    await expect(brand).toBeVisible();
+    await brand.click();
+    // same-route Link: the pathname stays '/' and the hero logo click brings the page back to the top
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 6000 }).toBe(0);
+    expect(new URL(page.url()).pathname).toBe('/');
+
+    // from another route the brand navigates to '/' and lands at the top
+    await page.goto('/terms');
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    await page.locator('.brand').click();
+    await expect.poll(() => page.evaluate(() => window.location.pathname)).toBe('/');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    expectClean(o);
+  });
+
+  test('900x600 landscape foldable/tablet gets the web hero: full-bleed backdrop behind the copy with 60s → E1–E3 · 89/100 in frame', async ({ page }) => {
+    const o = observe(page);
+    await page.setViewportSize({ width: 900, height: 600 });
+    await page.goto('/');
+    await expect(page.locator('h1')).toContainText('They said it was final');
+    const m = await keyVisualStory(page);
+
+    // no horizontal overflow
+    expect(m.overflowX).toBeLessThanOrEqual(0);
+    // web composition: the backdrop is the absolute, full-bleed layer (not the stacked mobile band)
+    expect(m.bgPosition).toBe('absolute');
+    expect(Math.abs(m.bg.top - m.hero.top)).toBeLessThanOrEqual(2);
+    expect(Math.abs(m.bg.bottom - m.hero.bottom)).toBeLessThanOrEqual(2);
+    expect(m.bg.left).toBeLessThanOrEqual(0);
+    expect(m.bg.right).toBeGreaterThanOrEqual(900);
+    // the 16:9 illustration is shown whole (contain, anchored right) — nothing is cropped
+    expect(m.fit).toBe('contain');
+    expect(m.pos).toBe('100% 50%');
+    // copy sits on the left, the whole story is inside the viewport and clear of the copy text
+    for (const key of ['pill60s', 'e1toe3', 'ring89'] as const) {
+      const [x0, y0, x1, y1] = m.mapped[key];
+      expect(x0, `${key} left inside viewport`).toBeGreaterThanOrEqual(0);
+      expect(y0, `${key} top inside viewport`).toBeGreaterThanOrEqual(0);
+      expect(x1, `${key} right inside viewport`).toBeLessThanOrEqual(900 - 8);
+      expect(y1, `${key} bottom inside viewport`).toBeLessThanOrEqual(600 - 4);
+      expect(glyphOverlapArea(m.glyphs, m.mapped[key]), `${key} overlapped by hero copy text`).toBe(0);
+    }
+    expect(m.mapped.ring89[2]).toBeLessThanOrEqual(900 - 24);
+    // 3-step flow is one row (desktop) and the whole first screen fits without scrolling
+    expect(m.flow.cols).toBe(3);
+    expect(m.flow.bottom).toBeLessThanOrEqual(600);
+    expect(m.hero.bottom).toBeLessThanOrEqual(601);
+    expectClean(o);
+  });
+
+  test('portrait phones/tablets keep the stacked bottom band (no web backdrop) and zero horizontal overflow', async ({ page }) => {
+    const o = observe(page);
+    for (const [w, h] of [
+      [390, 844],
+      [600, 900],
+      [768, 1024],
+    ] as [number, number][]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/');
+      await expect(page.locator('h1')).toContainText('They said it was final');
+      const m = await keyVisualStory(page);
+      expect(m.overflowX, `${w}x${h} overflowX`).toBeLessThanOrEqual(0);
+      // stacked layout: the band is a flow item below the copy, as wide as the viewport
+      expect(m.bgPosition, `${w}x${h} band position`).toBe('relative');
+      expect(m.bg.top, `${w}x${h} band below copy`).toBeGreaterThan(m.flow.bottom - 1);
+      expect(m.bg.bottom, `${w}x${h} band reaches the bottom`).toBeLessThanOrEqual(h + 1);
+      // the 89/100 ring and E1–E3 stay in frame on the portrait band too
+      const ring = m.mapped.ring89;
+      expect(ring[0], `${w}x${h} ring left`).toBeGreaterThanOrEqual(0);
+      expect(ring[2], `${w}x${h} ring right`).toBeLessThanOrEqual(w - 1);
+      expect(ring[1], `${w}x${h} ring top`).toBeGreaterThanOrEqual(0);
+      const e = m.mapped.e1toe3;
+      expect(e[0], `${w}x${h} E1–E3 left`).toBeGreaterThanOrEqual(0);
+      expect(e[2], `${w}x${h} E1–E3 right`).toBeLessThanOrEqual(w - 1);
+      expect(e[3], `${w}x${h} E1–E3 bottom`).toBeLessThanOrEqual(h - 1);
+    }
+    expectClean(o);
+  });
+
+  test('desktop widths 1024–1440 keep the whole illustration in frame (89/100 ring not cropped)', async ({ page }) => {
+    const o = observe(page);
+    for (const [w, h] of [
+      [1024, 768],
+      [1280, 800],
+      [1440, 900],
+    ] as [number, number][]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/');
+      await expect(page.locator('h1')).toContainText('They said it was final');
+      const m = await keyVisualStory(page);
+      expect(m.overflowX, `${w}x${h} overflowX`).toBeLessThanOrEqual(0);
+      expect(m.bgPosition, `${w}x${h} backdrop`).toBe('absolute');
+      expect(m.fit, `${w}x${h} fit`).toBe('contain');
+      const ring = m.mapped.ring89;
+      expect(ring[2], `${w}x${h} ring right inside viewport`).toBeLessThanOrEqual(w - 1);
+      expect(ring[0], `${w}x${h} ring left`).toBeGreaterThanOrEqual(0);
+      expect(ring[3], `${w}x${h} ring bottom inside viewport`).toBeLessThanOrEqual(h - 1);
+      expect(m.mapped.e1toe3[2], `${w}x${h} E1–E3 right inside viewport`).toBeLessThanOrEqual(w - 1);
+      expect(m.mapped.pill60s[2], `${w}x${h} 60s right inside viewport`).toBeLessThanOrEqual(w - 1);
+      expect(glyphOverlapArea(m.glyphs, m.mapped.pill60s, 4), `${w}x${h} 60s under copy text`).toBe(0);
+    }
+    expectClean(o);
+  });
+});
