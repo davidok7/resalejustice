@@ -6,9 +6,10 @@
   "label": "Standard £19 → Early £12",
   "labelWithPct": "Standard £19 → Early £12 (-37%)",
   "notes": {
-    "launchFree": "During launch the full pack is free — no payment is taken on this page.",
-    "launchPricingNote": "Free during launch — nothing to pay today.",
-    "earlyApplies": "Early price applies when payments open (may change)."
+    "launchFree": "Free during beta — no payment is taken on this page.",
+    "launchPricingNote": "Free during beta — nothing to pay today.",
+    "plannedLabel": "Planned after beta",
+    "earlyApplies": "Planned prices apply only after beta, when payments open, and may change."
   },
   "launchMode": "free"
 }

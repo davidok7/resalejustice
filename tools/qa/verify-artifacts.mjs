@@ -109,17 +109,18 @@ else pass(`layout screenshots: ${requiredShots.length}/${requiredShots.length}`)
 
 // --- 6. Deliverable screenshots (downloads/) --------------------------------------
 const deliverables = [
-  'resalejustice_v1_home_desktop.png',
-  'resalejustice_v1_home_390.png',
-  'resalejustice_v1_score_390.png',
-  'resalejustice_v1_export_desktop.png',
+  'resalejustice_v12_home_desktop.png',
+  'resalejustice_v12_home_390.png',
+  'resalejustice_v12_score_390.png',
+  'resalejustice_v12_filing_390.png',
+  'resalejustice_v12_pack_desktop.png',
 ];
 for (const f of deliverables) {
   const p = path.join(DOWNLOADS, f);
   if (!fs.existsSync(p) || fs.statSync(p).size < 20000) fail(`deliverable screenshot missing/small: ${p}`);
 }
 report.checks.deliverables = deliverables.map((f) => path.join(DOWNLOADS, f));
-if (deliverables.every((f) => fs.existsSync(path.join(DOWNLOADS, f)))) pass('deliverable screenshots 4/4');
+if (deliverables.every((f) => fs.existsSync(path.join(DOWNLOADS, f)))) pass(`deliverable screenshots ${deliverables.length}/${deliverables.length}`);
 
 // --- 7. PDFs, zip, ics and extracted text ------------------------------------------
 for (const f of ['letter.pdf', 'timeline.pdf', 'pack.zip', 'resalejustice-deadlines.ics']) {

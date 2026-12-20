@@ -4,8 +4,7 @@
     "for vinted uk sellers",
     "not legal advice",
     "free evidence check",
-    "standard £19",
-    "early £12",
+    "free during beta",
     "no payment is taken",
     "files stay in your browser"
   ],
@@ -18,5 +17,7 @@
     "companyNumber": "15015234"
   },
   "scoreCaption": "Evidence completeness — not a prediction of outcome.",
-  "footerDisclaimer": "Prepared with ResaleJustice — an evidence pack formatter. Not legal advice. Review and edit before sending."
+  "footerDisclaimer": "Prepared with ResaleJustice — an evidence pack formatter. Not legal advice. Review and edit before sending.",
+  "legalBoundaryBanner": "You decide whether to send a claim and who to name. This tool only orders your files — it is not legal advice and does not tell you who to claim against.",
+  "pathCaution": "Consider the steps that come first. Message Vinted first and ask your bank about a card chargeback before any claim."
 }

@@ -50,7 +50,7 @@ export default function Terms() {
         <section className="card legal-card">
           <h2>Price</h2>
           <p>
-            {PRICE_NOTES.launchFree} When payments open, the Evidence Pack is planned at {PRICE_LABEL}.{' '}
+            {PRICE_NOTES.launchFree} After beta, the Evidence Pack is planned at {PRICE_LABEL}.{' '}
             {PRICE_NOTES.earlyApplies}
           </p>
         </section>

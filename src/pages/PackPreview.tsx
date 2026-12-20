@@ -18,6 +18,13 @@ import { useToast } from '../store/useToast';
 const MODULE = getModule(ACTIVE_MODULE_ID);
 const PLATFORM_PATH = MODULE.parties.paths.find((p) => p.id === 'platform') ?? MODULE.parties.paths[0];
 
+const PACK_FILES = [
+  { icon: 'file', name: 'letter', ext: 'pdf', label: 'Letter Before Action', meta: 'A4 PDF', tone: 'teal' },
+  { icon: 'layers', name: 'timeline', ext: 'pdf', label: 'Evidence Timeline Pack', meta: 'A4 PDF', tone: 'navy' },
+  { icon: 'archive', name: 'pack', ext: 'zip', label: 'Complete pack', meta: 'ZIP', tone: 'amber' },
+  { icon: 'calendar', name: 'deadlines', ext: 'ics', label: 'Calendar reminders', meta: 'Calendar', tone: 'green' },
+];
+
 type Tab = 'letter' | 'timeline';
 type DownloadKind = 'zip' | 'letter' | 'timeline';
 
@@ -127,6 +134,22 @@ export default function PackPreview() {
           </p>
         </div>
 
+        <ul className="file-dash" aria-label="Files in your pack">
+          {PACK_FILES.map((f) => (
+            <li key={f.name} className={`dash-card dash-${f.tone}`}>
+              <span className="dash-icon"><Icon name={f.icon} size={19} /></span>
+              <span className="dash-copy">
+                <span className="dash-name">
+                  {f.name}
+                  <span className="fn-ext">{f.ext}</span>
+                </span>
+                <span className="dash-label">{f.label}</span>
+              </span>
+              <span className="dash-meta">{f.meta}</span>
+            </li>
+          ))}
+        </ul>
+
         <div className="pack-grid">
           <section className="paper-pane" aria-label="Document preview">
             <div className="paper-tabs" role="tablist" aria-label="Document preview tabs">
@@ -138,7 +161,7 @@ export default function PackPreview() {
                 onClick={() => setTab('letter')}
                 data-qa="tab-letter"
               >
-                1 Letter Before Action
+                <span className="tab-num">1</span> Letter Before Action
               </button>
               <button
                 type="button"
@@ -148,11 +171,18 @@ export default function PackPreview() {
                 onClick={() => setTab('timeline')}
                 data-qa="tab-timeline"
               >
-                2 Evidence Timeline Pack
+                <span className="tab-num">2</span> Evidence Timeline Pack
               </button>
             </div>
-            <div className="paper-wrap">
-              {tab === 'letter' ? <LbaPaper ctx={ctx} /> : <TimelinePackPaper ctx={ctx} generatedAt={today} />}
+            <div className="paper-stage">
+              <div className="paper-browser" aria-hidden="true">
+                <span className="pb-dots"><i /><i /><i /></span>
+                <span className="pb-file">{tab === 'letter' ? 'letter' : 'timeline'}<span className="fn-ext">pdf</span></span>
+                <span className="pb-tag">Preview</span>
+              </div>
+              <div className="paper-wrap">
+                {tab === 'letter' ? <LbaPaper ctx={ctx} /> : <TimelinePackPaper ctx={ctx} generatedAt={today} />}
+              </div>
             </div>
           </section>
 
@@ -264,7 +294,9 @@ export default function PackPreview() {
             <section className="card control-card download-card">
               <h2 className="card-title">Download</h2>
               <p className="field-hint">{PRICE_NOTES.launchFree}</p>
-              <p className="download-price">{PRICE_LABEL}</p>
+              <p className="download-price">
+                {PRICE_NOTES.plannedLabel}: {PRICE_LABEL}
+              </p>
               <p className="field-hint">{PRICE_NOTES.earlyApplies}</p>
               <div className="download-links">
                 <button

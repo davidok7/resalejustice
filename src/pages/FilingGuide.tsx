@@ -55,6 +55,9 @@ const BEFORE_YOU_ESCALATE: { id: string; label: string }[] = [
   { id: 'esc-understand', label: 'I understand this tool is not legal advice and does not predict the outcome.' },
 ];
 
+/** Quick-pick claim amounts for the court fee calculator (issue fee bands change at £300, £500, £1,000 and £1,500). */
+const FEE_PRESETS = [150, 320, 750, 1500];
+
 export default function FilingGuide() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -159,12 +162,19 @@ export default function FilingGuide() {
   return (
     <AppShell stage={4} backTo={`/case/${activeCase.id}/pack`}>
       <div className="page container narrow">
+        {/* Fixed boundary banner: the tool never picks a defendant or decides to send a claim. */}
+        <div className="legal-banner" role="note" data-qa="legal-boundary-banner">
+          <span className="legal-banner-icon" aria-hidden="true"><Icon name="shield" size={20} /></span>
+          <p>
+            <strong>You decide whether to send a claim and who to name.</strong> This tool only orders your files — it
+            is not legal advice and does not tell you who to claim against.
+          </p>
+        </div>
         <div className="page-head">
           <p className="kicker">Step 4 · Filing guide · England &amp; Wales</p>
           <h1>Money Claim Online (MCOL)</h1>
           <p className="section-sub">
-            General information from official sources, with the date each detail was checked. This is not legal advice
-            and does not tell you who to claim against.
+            General information from official sources, with the date each detail was checked.
           </p>
         </div>
 
@@ -183,7 +193,12 @@ export default function FilingGuide() {
               const letter = p.id === 'buyer' ? 'A' : 'B';
               const checked = activeCase.defendantPath === p.id;
               return (
-                <label key={p.id} className={`path-card ${checked ? 'active' : ''}`} data-qa={`path-${p.id}`} data-checked={checked}>
+                <label
+                  key={p.id}
+                  className={`path-card path-${p.id} ${checked ? 'active' : ''}`}
+                  data-qa={`path-${p.id}`}
+                  data-checked={checked}
+                >
                   <input
                     type="radio"
                     name="defendant-path"
@@ -191,9 +206,13 @@ export default function FilingGuide() {
                     checked={checked}
                     onChange={() => update({ defendantPath: p.id })}
                   />
+                  <span className="path-band" aria-hidden="true" />
                   <span className="path-head">
                     <span className="path-letter">{letter}</span>
-                    <strong>{p.title}</strong>
+                    <span className="path-head-text">
+                      <span className="path-role">{p.id === 'buyer' ? 'Path A · the buyer' : 'Path B · the platform'}</span>
+                      <strong>{p.title}</strong>
+                    </span>
                     <span className="path-radio" aria-hidden="true" />
                   </span>
                   <span className="path-when">{p.whenToUse}</span>
@@ -205,6 +224,8 @@ export default function FilingGuide() {
                         {p.recipient.address}
                         <br />
                         Company No. {p.recipient.companyNumber}
+                        <br />
+                        <span className="path-neutral-note">Public Companies House record — listed as filed.</span>
                       </>
                     ) : (
                       <>
@@ -214,6 +235,13 @@ export default function FilingGuide() {
                       </>
                     )}
                   </span>
+                  {p.id === 'platform' ? (
+                    <span className="path-caution" data-qa="path-platform-caution">
+                      <strong>Consider the steps that come first.</strong> Message Vinted first and ask your bank about a
+                      card chargeback before any claim. These company details are a neutral public record, not a
+                      recommendation to claim against Vinted.
+                    </span>
+                  ) : null}
                   <span className="path-note">{p.mcolEligibilityNote}</span>
                   <span className="path-limit">{p.limitations}</span>
                   <span className="path-sources">
@@ -226,6 +254,11 @@ export default function FilingGuide() {
                       </a>
                     ))}
                   </span>
+                  {checked ? (
+                    <span className="path-picked" aria-hidden="true">
+                      <Icon name="check" size={13} strokeWidth={3} /> Selected for your letter
+                    </span>
+                  ) : null}
                 </label>
               );
             })}
@@ -275,6 +308,23 @@ export default function FilingGuide() {
             hint={netLoss > 0 ? `Your net loss is ${formatGBP(netLoss)}.` : undefined}
             dataQa="fee-amount"
           />
+          <div className="fee-presets" role="group" aria-label="Quick claim amounts">
+            {FEE_PRESETS.map((v) => {
+              const on = Number.isFinite(parsedAmount) && parsedAmount === v;
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  className={`fee-chip ${on ? 'is-on' : ''}`}
+                  aria-pressed={on}
+                  onClick={() => setFeeAmount(String(v))}
+                  data-qa={`fee-preset-${v}`}
+                >
+                  {formatGBP(v)}
+                </button>
+              );
+            })}
+          </div>
           <div className="fee-result" aria-live="polite">
             <div className="fee-row">
               <span>Issue fee</span>
@@ -361,8 +411,8 @@ export default function FilingGuide() {
           <h2 id="no-response-title" className="card-title">What happens if Vinted doesn&apos;t respond</h2>
           <p className="body-copy">
             Sellers who posted about small claims against Vinted report that Vinted often does not respond, and that a
-            default judgment follows after the response period. That is seller-reported practice — it is not a promise, and
-            it is not legal advice. Check the current process on GOV.UK.
+            default judgment follows after the response period. That is seller-reported practice — not a promise, and
+            not legal advice. Check the current process on GOV.UK.
           </p>
           <a className="ext-link" href={FILING.officialUrl} target="_blank" rel="noopener noreferrer">
             GOV.UK — what happens after you make a claim <Icon name="external" size={15} />

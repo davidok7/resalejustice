@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from './icons';
 
-const FRAME_MS = 3200;
-const RING_SIZE = 106;
+const FRAME_MS = 3600;
+const RING_SIZE = 108;
 const RING_STROKE = 10;
 const RING_R = (RING_SIZE - RING_STROKE) / 2;
 const RING_C = 2 * Math.PI * RING_R;
+
+const BASE_SCORE = 74;
+const ADDED_SCORE = 89;
 
 const FRAMES = [
   { key: 'drop', aria: 'Show frame 1: Drop evidence' },
@@ -23,7 +26,6 @@ const CHECK_ITEMS = [
   { label: 'Listing photos', note: 'E1' },
   { label: 'Drop-off receipt', note: 'E2' },
   { label: 'Tracking showing delivery', note: 'E4' },
-  { label: 'Order statement added', note: '+15' },
 ];
 
 const PACK_ITEMS = [
@@ -41,6 +43,11 @@ export function HeroPreview() {
   const [tick, setTick] = useState(0);
   const [reduced, setReduced] = useState(false);
   const [progress, setProgress] = useState(0);
+  const progressRef = useRef(0);
+  /** Frame 2 mini-interaction: the missing order statement can be ticked on and off. */
+  const [added, setAdded] = useState(false);
+  /** Once the visitor touches the card, the auto-advance stops so they can play. */
+  const [manual, setManual] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,49 +57,76 @@ export function HeroPreview() {
     return () => mq.removeEventListener('change', apply);
   }, []);
 
-  // Auto-advance every 3.2 seconds unless reduced motion is requested.
+  // Auto-advance unless reduced motion is requested or the visitor has taken over.
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || manual) return;
     const t = window.setTimeout(() => setFrame((f) => (f + 1) % FRAMES.length), FRAME_MS);
     return () => window.clearTimeout(t);
-  }, [frame, tick, reduced]);
+  }, [frame, tick, reduced, manual]);
 
-  // Frame 2: the score gauge counts up from 74 to 89 while it is on screen.
+  function setP(v: number) {
+    progressRef.current = v;
+    setProgress(v);
+  }
+
+  // Frame 2: the gauge glides between 74 (missing item) and 89 (item added).
   useEffect(() => {
     if (frame !== 1) {
-      setProgress(0);
+      setP(0);
       return;
     }
+    const to = added ? 1 : 0;
     if (reduced) {
-      setProgress(1);
+      setP(to);
       return;
     }
+    const from = progressRef.current;
+    if (from === to) return;
     let raf = 0;
     const started = performance.now();
-    const duration = 1400;
+    const duration = 900;
     const step = (now: number) => {
       const p = Math.min(1, (now - started) / duration);
-      setProgress(p);
+      setP(from + (to - from) * easeOut(p));
       if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [frame, tick, reduced]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frame, added, reduced]);
 
-  const go = (i: number) => {
+  // Auto demo: when the loop lands on frame 2, tick the missing item after a beat.
+  useEffect(() => {
+    if (frame !== 1 || manual) return;
+    setAdded(false);
+    const t = window.setTimeout(() => setAdded(true), 600);
+    return () => window.clearTimeout(t);
+  }, [frame, tick, manual]);
+
+  function go(i: number) {
+    setManual(true);
+    if (i === 1 && frame !== 1) setAdded(false);
     setFrame(i);
     setTick((t) => t + 1);
-  };
+  }
 
-  const eased = easeOut(progress);
-  const score = Math.round(74 + 15 * eased);
-  const ready = progress >= 1;
+  function toggleStatement() {
+    setManual(true);
+    setAdded((a) => !a);
+  }
+
+  const eased = progress;
+  const score = Math.round(BASE_SCORE + (ADDED_SCORE - BASE_SCORE) * eased);
+  const ready = eased >= 0.995;
+  const showReady = added && ready;
   const ringOffset = RING_C * (1 - score / 100);
 
   return (
     <div className="hero-card hp-card" role="group" aria-roledescription="carousel" aria-label="Sample case preview">
       <div className="hero-card-top">
-        <span className="hero-card-kicker">Sample case preview</span>
+        <span className="hero-card-kicker">
+          <i className="live-dot" aria-hidden="true" /> Sample case preview
+        </span>
         <span className="hero-card-ref">VNT-4821-7730</span>
       </div>
 
@@ -119,11 +153,11 @@ export function HeroPreview() {
           </ul>
         </div>
 
-        {/* Frame 2 — Check completeness */}
+        {/* Frame 2 — Check completeness (interactive: tick the missing item) */}
         <div className={`hp-frame ${frame === 1 ? 'is-active' : ''}`} aria-hidden={frame !== 1}>
           <div className="hp-step-row">
             <span className="hp-step-chip"><b>2</b>Check completeness</span>
-            <span className="hp-step-count">{ready ? 'Complete' : '+15 to go'}</span>
+            <span className="hp-step-count">{showReady ? 'Complete' : '+15 to go'}</span>
           </div>
           <div className="hp-score">
             <div className="hp-ring-wrap">
@@ -135,7 +169,7 @@ export function HeroPreview() {
                   cy={RING_SIZE / 2}
                   r={RING_R}
                   fill="none"
-                  stroke={ready ? '#10b981' : '#f59e0b'}
+                  stroke={added ? '#10b981' : '#f59e0b'}
                   strokeWidth={RING_STROKE}
                   strokeLinecap="round"
                   strokeDasharray={RING_C}
@@ -144,14 +178,16 @@ export function HeroPreview() {
                 />
               </svg>
               <div className="hp-ring-center">
-                <span className="hp-ring-num">{score}</span>
+                <span className="hp-ring-num" data-qa="hp-score-num">{score}</span>
                 <span className="hp-ring-den">/ 100</span>
               </div>
             </div>
             <div className="hp-score-copy">
-              <div className={`hp-score-label ${ready ? 'is-ready' : ''}`}>{ready ? 'Ready to format' : 'Almost there'}</div>
+              <div className={`hp-score-label ${showReady ? 'is-ready' : ''}`} data-qa="hp-score-label">
+                {showReady ? 'Ready to format' : 'Almost there'}
+              </div>
               <div className="hp-score-caption">Evidence completeness — not a prediction of outcome.</div>
-              <div className="hp-score-count">{ready ? '7 of 9 key items on file' : '6 of 9 key items on file'}</div>
+              <div className="hp-score-count">{showReady ? '7 of 9 key items on file' : '6 of 9 key items on file'}</div>
             </div>
           </div>
           <ul className="hp-check-list">
@@ -162,7 +198,23 @@ export function HeroPreview() {
                 <em>{it.note}</em>
               </li>
             ))}
+            <li className="hp-check-interactive">
+              <button
+                type="button"
+                className={`hp-toggle ${added ? 'is-on' : ''}`}
+                aria-pressed={added}
+                onClick={toggleStatement}
+                data-qa="hp-toggle-statement"
+              >
+                <span className={`hp-check-circle ${added ? 'is-on' : ''}`} aria-hidden="true">
+                  <Icon name={added ? 'check' : 'plus'} size={12} strokeWidth={3} />
+                </span>
+                <span className="hp-check-label">Order statement</span>
+                <em>+15</em>
+              </button>
+            </li>
           </ul>
+          <p className="hp-hint">Tap the last row to see the score move</p>
         </div>
 
         {/* Frame 3 — Numbered PDF pack */}

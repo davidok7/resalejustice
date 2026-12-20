@@ -69,20 +69,31 @@ function DisclaimerModal({ onClose }: { onClose: () => void }) {
 const STEP_LABELS = ['Order', 'Evidence', 'Pack', 'Filing'];
 
 function Stepper({ stage }: { stage: 1 | 2 | 3 | 4 }) {
+  const fill = ((stage - 1) / 3) * 100;
   return (
     <nav className="stepper container" aria-label="Progress">
-      <ol>
-        {STEP_LABELS.map((label, i) => {
-          const n = (i + 1) as 1 | 2 | 3 | 4;
-          const state = n === stage ? 'active' : n < stage ? 'done' : 'todo';
-          return (
-            <li key={label} className={`step step-${state}`} aria-current={n === stage ? 'step' : undefined}>
-              <span className="step-num">{n < stage ? <Icon name="check" size={12} strokeWidth={3} /> : n}</span>
-              <span className="step-label">{label}</span>
-            </li>
-          );
-        })}
-      </ol>
+      <div className="stepper-rail">
+        <div className="stepper-track" aria-hidden="true">
+          <span className="stepper-fill" style={{ width: `${fill}%` }} />
+        </div>
+        <ol>
+          {STEP_LABELS.map((label, i) => {
+            const n = (i + 1) as 1 | 2 | 3 | 4;
+            const state = n === stage ? 'active' : n < stage ? 'done' : 'todo';
+            return (
+              <li key={label} className={`step step-${state}`} aria-current={n === stage ? 'step' : undefined}>
+                <span className="step-node">
+                  {n < stage ? <Icon name="check" size={14} strokeWidth={3} /> : <b>{n}</b>}
+                </span>
+                <span className="step-label">{label}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <p className="stepper-status">
+        Step {stage} of 4 · <strong>{STEP_LABELS[stage - 1]}</strong>
+      </p>
     </nav>
   );
 }
@@ -93,10 +104,12 @@ export interface AppShellProps {
   variant?: 'light' | 'dark';
   stage?: 1 | 2 | 3 | 4;
   backTo?: string;
+  /** Landing only: subtle background tone driven by the section in view (navy · soft · emerald). */
+  tone?: 'navy' | 'soft' | 'emerald';
   children: ReactNode;
 }
 
-export function AppShell({ variant = 'light', stage, backTo, children }: AppShellProps) {
+export function AppShell({ variant = 'light', stage, backTo, tone, children }: AppShellProps) {
   const [showDisclaimer, setShowDisclaimer] = useState(false);
   const navigate = useNavigate();
   const storageOk = useCaseStore((s) => s.storageOk);
@@ -114,7 +127,7 @@ export function AppShell({ variant = 'light', stage, backTo, children }: AppShel
   }, []);
 
   return (
-    <div className={`shell shell-${variant} ${stage ? 'has-stage' : ''}`}>
+    <div className={`shell shell-${variant} ${stage ? 'has-stage' : ''}`} data-tone={tone}>
       <header className="topbar">
         <div className="topbar-inner container">
           <div className="tb-left">
@@ -128,9 +141,14 @@ export function AppShell({ variant = 'light', stage, backTo, children }: AppShel
                 <Icon name="back" size={22} />
               </button>
             ) : variant === 'dark' ? (
-              <a className="tb-link" href="#how-it-works">
-                How it works
-              </a>
+              <span className="tb-links">
+                <a className="tb-link" href="#how-it-works">
+                  How it works
+                </a>
+                <a className="tb-link" href="#pricing">
+                  Pricing
+                </a>
+              </span>
             ) : (
               <span />
             )}

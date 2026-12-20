@@ -183,10 +183,15 @@ test.describe('RJ-1 first-viewport understanding (390x844)', () => {
     const badgeBox = await page.locator('[data-qa="legal-badge"]').boundingBox();
     expect(badgeBox!.y + badgeBox!.height).toBeLessThanOrEqual(844);
 
-    // price format from the single pricing source
+    // price format from the single pricing source — free during beta, no discount anchor in the hero
     await expect(page.locator('.hero-price')).toContainText('Free evidence check');
-    await expect(page.locator('.hero-price')).toContainText('Standard £19 → Early £12');
-    await expect(page.locator('.hero-note')).toContainText('During launch the full pack is free — no payment is taken on this page.');
+    await expect(page.locator('.hero-price')).toContainText('Full pack included');
+    await expect(page.locator('.hero-note')).toContainText('Free during beta — no payment is taken on this page.');
+    await expect(page.locator('.hero')).not.toContainText('Standard £19');
+    // full-bleed hero backdrop: the key visual is a background layer, not a boxed figure
+    const backdrop = page.locator('[data-qa="hero-backdrop"] .hero-bg-img');
+    await expect(backdrop).toHaveAttribute('src', /hero-keyvisual\.webp$/);
+    await expect(page.locator('.hero-keyvisual')).toHaveCount(0);
     expectClean(o);
   });
 
@@ -247,10 +252,14 @@ test.describe('RJ-2 no overstated or bait wording', () => {
   test('landing shows the calm price line and launch-free note', async ({ page }) => {
     await page.goto('/');
     const body = await page.locator('body').innerText();
+    expect(body).toContain('Free during beta — no payment is taken on this page.');
+    expect(body).toContain('Planned after beta');
     expect(body).toContain('Standard £19 → Early £12');
-    expect(body).toContain('During launch the full pack is free — no payment is taken on this page.');
     expect(body).not.toMatch(/Save £|% OFF|Hurry|Only \d+ spots|Today only/i);
     await expect(page.locator('.hero-trust')).toContainText('No AI-invented legal claims');
+    // the planned price lives only in the pricing section, clearly separated from the hero
+    await expect(page.locator('#pricing')).toContainText('Free during beta');
+    await expect(page.locator('#pricing')).toContainText('Planned after beta');
   });
 
   test('public pages: no developer jargon and no repeated copy on screen', async ({ page }) => {
@@ -276,11 +285,14 @@ test.describe('RJ-2 no overstated or bait wording', () => {
     await check('score');
     await page.locator('[data-qa="cta-primary"]').click();
     await page.waitForURL(`**/case/${caseId}/pack`);
+    await expect(page.locator('[data-qa="paper-letter"]')).toBeVisible();
     await check('pack · letter', '.paper-pane');
     await page.locator('[data-qa="tab-timeline"]').click();
+    await expect(page.locator('[data-qa="paper-pack"]')).toBeVisible();
     await check('pack · timeline', '.paper-pane');
     await page.locator('[data-qa="goto-filing"]').click();
     await page.waitForURL(`**/case/${caseId}/filing`);
+    await expect(page.locator('[data-qa="verified-at"]')).toBeVisible();
     await check('filing');
   });
 });
@@ -414,7 +426,7 @@ test.describe('RJ-5 sample journey: score, timeline, copy, PDF, filing, .ics', (
     await expect(letterPaper).toContainText('our decision is final');
     await expect(letterPaper).toContainText('Not legal advice');
     await expect(page.locator('[data-qa="cta-primary"]')).toContainText('Download evidence pack (.zip)');
-    await expect(page.locator('.download-card')).toContainText('During launch the full pack is free');
+    await expect(page.locator('.download-card')).toContainText('Free during beta — no payment is taken on this page.');
 
     await page.locator('[data-qa="tab-timeline"]').click();
     const packPaper = page.locator('[data-qa="paper-pack"]');
@@ -481,11 +493,17 @@ test.describe('RJ-5 sample journey: score, timeline, copy, PDF, filing, .ics', (
     await expect(page.locator('[data-qa="path-platform"]')).toContainText('Company No. 15015234');
     await expect(page.locator('[data-qa="decision-disclaimer"]')).toContainText('This is general information, not legal advice');
 
-    // A/B switch
-    await page.locator('[data-qa="path-buyer"]').click();
+    // Legal boundary: fixed banner + Path B caution + neutral record note
+    await expect(page.locator('[data-qa="legal-boundary-banner"]')).toContainText('You decide whether to send a claim and who to name.');
+    await expect(page.locator('[data-qa="legal-boundary-banner"]')).toContainText('not legal advice');
+    await expect(page.locator('[data-qa="path-platform-caution"]')).toContainText('Message Vinted first and ask your bank about a card chargeback');
+    await expect(page.locator('[data-qa="path-platform"]')).toContainText('Public Companies House record — listed as filed.');
+
+    // A/B switch (click the card header, not the centre, so the source link is never hit)
+    await page.locator('[data-qa="path-buyer"] .path-head').click();
     await expect(page.locator('[data-qa="path-buyer"]')).toHaveAttribute('data-checked', 'true');
     await expect(page.locator('[data-qa="path-platform"]')).toHaveAttribute('data-checked', 'false');
-    await page.locator('[data-qa="path-platform"]').click();
+    await page.locator('[data-qa="path-platform"] .path-head').click();
     await expect(page.locator('[data-qa="path-platform"]')).toHaveAttribute('data-checked', 'true');
 
     // Fee calculator boundaries
@@ -525,9 +543,17 @@ test.describe('RJ-5 sample journey: score, timeline, copy, PDF, filing, .ics', (
     expect(icsText).toContain('BEGIN:VCALENDAR');
     expect((icsText.match(/BEGIN:VEVENT/g) ?? []).length).toBe(3);
     expect((icsText.match(/BEGIN:VALARM/g) ?? []).length).toBe(6);
-    expect(icsText).toContain('DTSTART;VALUE=DATE:20261220');
-    expect(icsText).toContain('DTSTART;VALUE=DATE:20270103');
-    expect(icsText).toContain('DTSTART;VALUE=DATE:20270104');
+    // The dates follow the day the file is built (Asia/Seoul), so compute them from today.
+    const kstToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+    const compactDay = (iso: string, addDays: number): string => {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      dt.setUTCDate(dt.getUTCDate() + addDays);
+      return dt.toISOString().slice(0, 10).replace(/-/g, '');
+    };
+    expect(icsText).toContain(`DTSTART;VALUE=DATE:${compactDay(kstToday, 0)}`);
+    expect(icsText).toContain(`DTSTART;VALUE=DATE:${compactDay(kstToday, 14)}`);
+    expect(icsText).toContain(`DTSTART;VALUE=DATE:${compactDay(kstToday, 15)}`);
 
     expectClean(o);
   });
@@ -698,15 +724,15 @@ test.describe('RJ-4 layout matrix (overflow, clipping, CTA, touch targets, dupli
 /* ====================================================================== */
 
 test.describe('deliverable screenshots', () => {
-  test('captures the four requested screenshots', async ({ browser }) => {
+  test('captures the v1.2.1 requested screenshots', async ({ browser }) => {
     test.setTimeout(120_000);
 
     // desktop home
     const ctxD = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Asia/Seoul' });
     const d = await ctxD.newPage();
     await d.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-    await d.waitForTimeout(400);
-    await d.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v1_home_desktop.png') });
+    await d.waitForTimeout(900);
+    await d.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v121_bg_home_desktop.png') });
 
     // desktop export screen (pack preview)
     await d.locator('[data-qa="load-sample"]').click();
@@ -715,28 +741,39 @@ test.describe('deliverable screenshots', () => {
     await d.locator('[data-qa="cta-primary"]').click();
     await d.waitForURL(/\/pack$/);
     await d.waitForTimeout(600);
-    await d.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v1_export_desktop.png') });
+    await d.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v121_pack_desktop.png') });
     await ctxD.close();
 
-    // mobile home + score
+    // mobile home + score + filing
     const ctxM = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Asia/Seoul', isMobile: true, hasTouch: true });
     const m = await ctxM.newPage();
     await m.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
-    await m.waitForTimeout(400);
-    await m.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v1_home_390.png') });
+    await m.waitForTimeout(900);
+    await m.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v121_bg_home_390.png') });
     await m.locator('[data-qa="load-sample"]').click();
     await m.waitForURL(/\/score$/, { timeout: 30000 });
     await expect(m.locator('[data-qa="score-ring"]')).toHaveAttribute('data-score', '74');
+    await m.waitForTimeout(500);
     await m.evaluate(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
       const el = document.querySelector('[data-qa="score-hero"]') as HTMLElement;
       const top = el.getBoundingClientRect().top + window.scrollY - 128;
       window.scrollTo(0, Math.max(0, top));
     });
     await m.waitForTimeout(400);
-    await m.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v1_score_390.png') });
+    await m.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v121_score_390.png') });
+    await m.locator('[data-qa="cta-primary"]').click();
+    await m.waitForURL(/\/pack$/);
+    await m.waitForTimeout(400);
+    await m.locator('[data-qa="goto-filing"]').click();
+    await m.waitForURL(/\/filing$/);
+    await expect(m.locator('[data-qa="legal-boundary-banner"]')).toBeVisible();
+    await m.evaluate(() => window.scrollTo(0, 0));
+    await m.waitForTimeout(500);
+    await m.screenshot({ path: path.join(DELIVERABLES, 'resalejustice_v121_filing_390.png') });
     await ctxM.close();
 
-    for (const f of ['resalejustice_v1_home_desktop.png', 'resalejustice_v1_home_390.png', 'resalejustice_v1_score_390.png', 'resalejustice_v1_export_desktop.png']) {
+    for (const f of ['resalejustice_v121_bg_home_desktop.png', 'resalejustice_v121_bg_home_390.png', 'resalejustice_v121_score_390.png', 'resalejustice_v121_filing_390.png', 'resalejustice_v121_pack_desktop.png']) {
       expect(fs.statSync(path.join(DELIVERABLES, f)).size).toBeGreaterThan(20000);
       TOTALS.deliverables.push(path.join(DELIVERABLES, f));
     }
@@ -973,5 +1010,62 @@ test.describe('RJ-5 storage, offline and privacy fallbacks', () => {
     expect(o.externalRequests).toEqual([]);
     expect(o.consoleErrors).toEqual([]);
     expect(o.requestFailures).toEqual([]);
+  });
+});
+
+/* ====================================================================== */
+/* v1.2.1 — full-bleed hero backdrop & restrained motion                  */
+/* ====================================================================== */
+
+test.describe('v1.2.1 full-bleed hero and restrained motion', () => {
+  test('before/after rows settle into E1–E3 when scrolled into view and replay on tap', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const grid = page.locator('[data-qa="ba-grid"]');
+    await expect(grid).toHaveClass(/ba-motion/);
+    await expect(grid).not.toHaveClass(/is-sorted/);
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.querySelector('#before-after')?.scrollIntoView({ block: 'start' });
+    });
+    await expect(grid).toHaveClass(/is-sorted/);
+    const replay = page.locator('[data-qa="ba-replay"]');
+    await expect(replay).toBeVisible();
+    const box = await replay.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    await replay.click();
+    await expect(grid).not.toHaveClass(/is-sorted/);
+    await expect(grid).toHaveClass(/is-sorted/);
+  });
+
+  test('with prefers-reduced-motion the page stays static (no settle motion, no replay button)', async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      reducedMotion: 'reduce',
+      locale: 'en-GB',
+      timezoneId: 'Asia/Seoul',
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await ctx.newPage();
+    const o = observe(page);
+    await page.goto('/');
+    await expect(page.locator('[data-qa="ba-grid"]')).not.toHaveClass(/ba-motion/);
+    await expect(page.locator('[data-qa="ba-replay"]')).toHaveCount(0);
+    await expect(page.locator('h1')).toContainText('They said it was final');
+    expectClean(o);
+    await ctx.close();
+  });
+
+  test('no auto-scroll replay: ?demo=1 leaves the page at the top and never scrolls on its own', async ({ page }) => {
+    const o = observe(page);
+    await page.goto('/?demo=1');
+    await expect(page.locator('h1')).toContainText('They said it was final');
+    await expect(page.locator('[data-qa="hero-backdrop"] .hero-bg-img')).toBeVisible();
+    await page.waitForTimeout(2400);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.locator('[data-qa="ba-grid"]')).not.toHaveClass(/is-sorted/);
+    expectClean(o);
   });
 });

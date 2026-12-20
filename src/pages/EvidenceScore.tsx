@@ -67,7 +67,13 @@ function RuleCard({
   return (
     <article className={`rule-card rule-${status}`} data-qa={`rule-card-${rule.id}`} data-status={status}>
       <div className="rule-head">
-        <span className="rule-dot" aria-hidden="true" />
+        <span className="rule-ico" aria-hidden="true">
+          <Icon
+            name={status === 'on-file' ? 'check' : status === 'not-provided' ? 'info' : 'alert'}
+            size={17}
+            strokeWidth={status === 'on-file' ? 3 : 2.2}
+          />
+        </span>
         <div className="rule-head-text">
           <h3>{rule.title}</h3>
           <div className="rule-chips">
@@ -109,12 +115,12 @@ function RuleCard({
           <div className="rule-actions">
             <button
               type="button"
-              className="btn btn-soft btn-sm"
+              className={`btn btn-sm rule-add ${status === 'missing-essential' ? 'rule-add-hot' : 'btn-soft'}`}
               onClick={() => inputRef.current?.click()}
               disabled={busy}
               data-qa={`add-file-${rule.id}`}
             >
-              <Icon name="plus" size={16} /> {busy ? 'Reading…' : 'Add file'}
+              <Icon name="plus" size={16} /> {busy ? 'Reading…' : 'Add now'}
               <span className="sr-only"> for {short}</span>
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => onWaive(rule.id)} data-qa={`waive-${rule.id}`}>
@@ -485,8 +491,13 @@ export default function EvidenceScore() {
             <ScoreRing score={score.score} tier={score.tier} />
             <div className="score-hero-copy">
               <div className="score-kicker">Evidence check · how complete your pack is</div>
-              <div className="score-tier-label" data-qa="score-label">
-                {score.label}
+              <div className="score-label-row">
+                <div className="score-tier-label" data-qa="score-label">
+                  {score.label}
+                </div>
+                <span key={score.tier} className={`score-medal ${score.tier === 'ready' || score.tier === 'complete' ? 'is-ready' : ''}`} aria-hidden="true">
+                  <Icon name={score.tier === 'ready' || score.tier === 'complete' ? 'check' : 'spark'} size={16} strokeWidth={2.6} />
+                </span>
               </div>
               <div className="score-count-line">
                 <strong data-qa="score-onfile">{score.onFile}</strong> of <strong>{score.total}</strong> key items on file
@@ -499,18 +510,22 @@ export default function EvidenceScore() {
           <div className="score-meter" aria-hidden="true">
             <span style={{ width: `${Math.max(2, score.score)}%` }} />
           </div>
-          <ul className="score-legend">
-            <li>
-              <i className="lg lg-red" /> Essential missing <b data-qa="count-missing-essential">{score.missingEssential.length}</b>
+          <ul className="score-stats">
+            <li className="stat stat-red">
+              <span className="stat-label"><i className="lg lg-red" /> Essential missing</span>
+              <b data-qa="count-missing-essential">{score.missingEssential.length}</b>
             </li>
-            <li>
-              <i className="lg lg-amber" /> Recommended missing <b data-qa="count-missing-recommended">{score.missingRecommended.length}</b>
+            <li className="stat stat-amber">
+              <span className="stat-label"><i className="lg lg-amber" /> Recommended missing</span>
+              <b data-qa="count-missing-recommended">{score.missingRecommended.length}</b>
             </li>
-            <li>
-              <i className="lg lg-green" /> On file <b data-qa="count-on-file">{score.satisfied.length}</b>
+            <li className="stat stat-green">
+              <span className="stat-label"><i className="lg lg-green" /> On file</span>
+              <b data-qa="count-on-file">{score.satisfied.length}</b>
             </li>
-            <li>
-              <i className="lg lg-grey" /> Not provided <b data-qa="count-waived">{score.waived.length}</b>
+            <li className="stat stat-grey">
+              <span className="stat-label"><i className="lg lg-grey" /> Not provided</span>
+              <b data-qa="count-waived">{score.waived.length}</b>
             </li>
           </ul>
         </section>
