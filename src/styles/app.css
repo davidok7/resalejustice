@@ -5803,7 +5803,7 @@ textarea.input {
     height: 100%;
     aspect-ratio: auto;
     object-fit: cover;
-    object-position: 50% 42%;
+    object-position: 78% 42%;
     --hero-kv-opacity: 0.96;
     transform: translate3d(var(--hero-par-x, 0px), var(--hero-par-y, 0px), 0);
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%),
