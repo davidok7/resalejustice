@@ -5806,20 +5806,22 @@ textarea.input {
     object-position: 78% 42%;
     --hero-kv-opacity: 0.96;
     transform: translate3d(var(--hero-par-x, 0px), var(--hero-par-y, 0px), 0);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%),
-      linear-gradient(180deg, transparent 0%, #000 9%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%),
-      linear-gradient(180deg, transparent 0%, #000 9%, #000 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 95%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, #000 9%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 95%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, #000 9%, #000 88%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
   }
   /* The scrim stays solid navy behind the copy and clears inside the band, so the
-     visual is not dimmed (copy contrast stays on solid navy = WCAG AA). */
+     visual is not dimmed (copy contrast stays on solid navy = WCAG AA). Only the
+     top ~14% of the band blends back into the navy. */
   .hero-scrim {
     background: linear-gradient(
       0deg,
       rgba(10, 22, 34, 0) 0px,
-      rgba(10, 22, 34, 0.3) calc(var(--hero-band) * 0.45),
+      rgba(10, 22, 34, 0) calc(var(--hero-band) * 0.84),
+      rgba(10, 22, 34, 0.9) calc(var(--hero-band) * 0.985),
       #0a1622 var(--hero-band),
       #0a1622 100%
     );
