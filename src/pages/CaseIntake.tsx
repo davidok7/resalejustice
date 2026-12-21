@@ -232,6 +232,7 @@ export default function CaseIntake() {
           ))}
         </div>
 
+        <div className="form-stage" key={step}>
         {step === 1 ? (
           <div className="form-stack">
             <div className={`card accept-card ${show1 && errors1.accepted ? 'card-invalid' : ''}`}>
@@ -563,6 +564,7 @@ export default function CaseIntake() {
             )}
           </div>
         ) : null}
+        </div>
 
       </div>
 

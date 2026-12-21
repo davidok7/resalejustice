@@ -6330,3 +6330,613 @@ textarea.input {
   font-weight: 800;
   letter-spacing: 0.02em;
 }
+
+/* =========================================================================
+   v1.3.0 — restrained glassmorphism + micro-interactions (2026-12-21)
+   Editorial dark / light base with delicate ambient tint washes so frosted
+   glass reads on screen: translucent sticky header with `.is-scrolled` depth,
+   glass stepper, CTA bar, score summary and pack download cards, crisp 1px
+   highlights. Motion stays quiet: hover lift, press feedback, route and step
+   entrance, score ring / meter fill, checklist pop, dropzone and download
+   states. Zero geometry changes — the v1.2.2 orientation split, `contain`
+   hero and logo scroll-to-top are untouched. All motion sits inside
+   prefers-reduced-motion: no-preference; every backdrop-filter has an opaque
+   @supports fallback.
+   ========================================================================= */
+
+/* ---------------------------------------------- Ambient canvas (light) */
+body {
+  background-color: #edf2f7;
+  background-image: radial-gradient(1000px 620px at 6% -8%, rgba(14, 159, 142, 0.1), transparent 62%),
+    radial-gradient(900px 600px at 104% 8%, rgba(84, 104, 198, 0.085), transparent 64%),
+    radial-gradient(860px 560px at 48% 108%, rgba(245, 158, 11, 0.06), transparent 66%);
+}
+.shell-light {
+  position: relative;
+  isolation: isolate;
+}
+.shell-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(560px 440px at 102% 4%, rgba(14, 159, 142, 0.16), transparent 68%),
+    radial-gradient(520px 420px at -4% 32%, rgba(88, 106, 205, 0.13), transparent 70%),
+    radial-gradient(560px 400px at 94% 76%, rgba(245, 158, 11, 0.1), transparent 70%),
+    radial-gradient(520px 380px at 8% 98%, rgba(14, 159, 142, 0.08), transparent 70%);
+}
+.section-white {
+  background-color: #fbfcfd;
+  background-image: radial-gradient(880px 480px at 92% 0%, rgba(14, 159, 142, 0.085), transparent 62%),
+    radial-gradient(760px 460px at 0% 100%, rgba(88, 106, 205, 0.07), transparent 66%);
+}
+.section-soft {
+  background-color: #e9eff5;
+  background-image: radial-gradient(820px 480px at 6% 0%, rgba(14, 159, 142, 0.11), transparent 62%),
+    radial-gradient(860px 520px at 98% 100%, rgba(88, 106, 205, 0.1), transparent 64%),
+    radial-gradient(520px 320px at 62% 0%, rgba(245, 158, 11, 0.07), transparent 70%);
+}
+
+/* ------------------------------------------- Sticky header — frosted glass */
+.shell-dark {
+  /* keeps the navy behind the translucent header at the top of the landing */
+  background: #0a1622;
+}
+.topbar {
+  background: rgba(243, 246, 248, 0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid rgba(205, 217, 227, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.topbar.is-scrolled {
+  background: rgba(248, 250, 252, 0.86);
+  border-bottom-color: rgba(205, 217, 227, 0.9);
+  box-shadow: 0 12px 28px -14px rgba(11, 27, 43, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+.shell-dark .topbar {
+  background: rgba(10, 22, 34, 0.72);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.shell-dark .topbar.is-scrolled {
+  background: rgba(8, 18, 29, 0.88);
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.legal-badge {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px -12px rgba(11, 27, 43, 0.25);
+  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.shell-dark .legal-badge {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* --------------------------------------------- Stepper — glass rail (v2) */
+.stepper {
+  padding: 6px 0 10px;
+}
+.stepper-rail {
+  --rail-pad: 8px;
+  padding: 8px var(--rail-pad) 6px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.44));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 12px 26px -18px rgba(11, 27, 43, 0.32);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+}
+.stepper-track {
+  left: calc(var(--rail-pad) + (100% - var(--rail-pad) * 2) * 0.125);
+  right: calc(var(--rail-pad) + (100% - var(--rail-pad) * 2) * 0.125);
+  top: calc(var(--rail-pad) + 13.5px);
+  background: rgba(205, 217, 227, 0.75);
+}
+
+/* ------------------------------------------- CTA bar — frosted glass */
+.bottombar {
+  background: rgba(250, 252, 253, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border-top: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 -1px 0 rgba(197, 211, 223, 0.75), 0 -18px 44px -22px rgba(11, 27, 43, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* ------------------------------------------- Light card glass surfaces */
+/* Repeated list surfaces avoid backdrop-filter (a blur per card is costly on
+   phones and barely visible over a smooth wash) — they use a frosted tint,
+   crisp 1px ring and top highlight instead. Blur stays on the persistent
+   glass layers: header, stepper, CTA bar and the score / download cards. */
+.card:not(.score-hero):not(.why-quote):not(.price-paid):not(.support-card):not(.accept-card):not(.card-invalid):not(.download-card) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.78));
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px rgba(203, 217, 229, 0.55), 0 1px 2px rgba(11, 27, 43, 0.05),
+    0 16px 36px -20px rgba(11, 27, 43, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.card.score-hero {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 13%, rgba(255, 255, 255, 0.9)), rgba(255, 255, 255, 0.7) 62%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-color: color-mix(in srgb, var(--tier) 34%, rgba(255, 255, 255, 0.75));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tier) 10%, transparent), 0 24px 48px -26px rgba(11, 27, 43, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.card.support-card {
+  background: linear-gradient(180deg, rgba(228, 247, 243, 0.9), rgba(255, 255, 255, 0.72) 55%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-color: rgba(14, 159, 142, 0.32);
+  box-shadow: 0 0 0 1px rgba(14, 159, 142, 0.08), 0 18px 38px -22px rgba(11, 27, 43, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.card.accept-card {
+  background: linear-gradient(180deg, rgba(232, 249, 245, 0.94), rgba(255, 255, 255, 0.8));
+  box-shadow: 0 0 0 1px rgba(14, 159, 142, 0.16), 0 14px 30px -20px rgba(11, 27, 43, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.card.download-card {
+  background: linear-gradient(180deg, rgba(233, 250, 246, 0.92), rgba(255, 255, 255, 0.72));
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-color: rgba(14, 159, 142, 0.34);
+  box-shadow: 0 0 0 1px rgba(14, 159, 142, 0.1), 0 22px 44px -24px rgba(14, 159, 142, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.stat {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.stat-red {
+  background: rgba(255, 245, 245, 0.78);
+}
+.stat-amber {
+  background: rgba(255, 250, 240, 0.8);
+}
+.stat-green {
+  background: rgba(242, 251, 247, 0.8);
+}
+.stat-grey {
+  background: rgba(255, 255, 255, 0.66);
+}
+.rule-card {
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 0 0 1px rgba(203, 217, 229, 0.4), 0 10px 24px -18px rgba(11, 27, 43, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.22s ease;
+}
+.tl-row {
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 20px -16px rgba(11, 27, 43, 0.22);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.15s ease, transform 0.2s ease;
+}
+.intake-evidence {
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 20px -16px rgba(11, 27, 43, 0.2);
+}
+.path-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.78));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 20px -16px rgba(11, 27, 43, 0.18);
+}
+.dash-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.76));
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px rgba(203, 217, 229, 0.45), 0 10px 24px -18px rgba(11, 27, 43, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.file-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.8));
+  border-color: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 0 0 1px rgba(203, 217, 229, 0.45), 0 16px 34px -22px rgba(11, 27, 43, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.ba-before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(240, 245, 249, 0.8));
+  box-shadow: 0 0 0 1px rgba(203, 217, 229, 0.5), 0 16px 34px -22px rgba(11, 27, 43, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+.ba-after {
+  box-shadow: 0 24px 60px rgba(11, 22, 34, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 0 0 1px rgba(110, 231, 211, 0.08);
+}
+.also-item {
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px rgba(203, 217, 229, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(11, 27, 43, 0.05);
+}
+
+/* -------------------------------------------- Dark hero — glass pieces */
+.eyebrow {
+  background: rgba(14, 159, 142, 0.16);
+  border-color: rgba(94, 234, 212, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px -14px rgba(0, 0, 0, 0.6);
+}
+.hero-flow {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.06));
+  border-color: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.3);
+  backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+}
+.btn-ghost-light {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(8px) saturate(1.25);
+  backdrop-filter: blur(8px) saturate(1.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 26px -16px rgba(0, 0, 0, 0.55);
+}
+
+/* ------------------------------------------------------ Micro-interactions */
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 28%, rgba(255, 255, 255, 0.26) 46%, transparent 62%);
+  transform: translateX(-130%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-btn {
+  transition: color 0.18s ease;
+}
+.link-btn.is-done {
+  color: var(--good-ink);
+}
+.btn.is-copied {
+  background: var(--good-soft);
+  border-color: rgba(18, 183, 106, 0.45);
+  color: var(--good-ink);
+  box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.btn-primary.is-done {
+  background: linear-gradient(180deg, #17b77d 0%, #0c8d62 100%);
+  box-shadow: 0 8px 24px -6px rgba(18, 183, 106, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.dropzone {
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+.dropzone.drag-over {
+  transform: scale(1.01);
+  box-shadow: 0 0 0 4px rgba(14, 159, 142, 0.16), 0 18px 36px -16px rgba(14, 159, 142, 0.35);
+}
+.dropzone-icon {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.dropzone.drag-over .dropzone-icon {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 10px 22px -10px rgba(14, 159, 142, 0.45);
+}
+.rule-ico,
+.check-box,
+.step-node,
+.seg-btn,
+.toggle-track,
+.toggle-thumb {
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-item summary {
+  transition: color 0.18s ease;
+}
+.faq-item[open] {
+  border-color: rgba(14, 159, 142, 0.3);
+}
+.story-img-wrap img {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: 0 12px 28px -8px rgba(14, 159, 142, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+    .btn-primary:hover:not(:disabled)::after {
+      transform: translateX(130%);
+    }
+    .btn-secondary:hover:not(:disabled),
+    .btn-ghost:hover:not(:disabled),
+    .btn-soft:hover:not(:disabled),
+    .btn-ghost-light:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -14px rgba(11, 27, 43, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    .icon-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px -12px rgba(11, 27, 43, 0.3);
+    }
+    .file-card,
+    .dash-card,
+    .ba-card,
+    .why-card,
+    .price-card,
+    .rule-card,
+    .path-card {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    .file-card:hover,
+    .dash-card:hover,
+    .ba-card:hover,
+    .why-card:hover,
+    .price-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 1px rgba(203, 217, 229, 0.55), 0 24px 46px -24px rgba(11, 27, 43, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .rule-card:hover,
+    .path-card:hover {
+      transform: translateY(-1px);
+    }
+    .tl-row:hover {
+      border-color: var(--line-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 24px -16px rgba(11, 27, 43, 0.28);
+    }
+    .faq-item summary:hover {
+      color: var(--brand-dark);
+    }
+    .story-shot:hover .story-img-wrap img {
+      transform: scale(1.035);
+    }
+    .dropzone:hover {
+      border-color: var(--brand);
+      background: rgba(227, 245, 241, 0.72);
+    }
+    .dropzone:hover .dropzone-icon {
+      transform: translateY(-2px);
+    }
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .seg-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Route, step and tab transitions: quiet fade + rise on mount.
+     The app pages animate `.page` — not `.main` (the fixed CTA bar lives
+     inside `.main`, and a transformed ancestor would trap position: fixed)
+     and not the landing `.main` (a transform there stalls lazy-loading of
+     the below-fold story photos; the hero has its own entrance instead). */
+  .page {
+    animation: rjPageIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .form-stage {
+    animation: rjPageIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .paper-wrap {
+    animation: rjFadeIn 0.3s ease both;
+  }
+  .intake-evidence,
+  .rule-files li,
+  .download-status {
+    animation: rjItemIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Score ring fill, meter fill, checklist pop, download / copy pop */
+  .score-ring-fill {
+    animation: rjRingDraw 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .score-meter span {
+    transform-origin: left center;
+    animation: rjMeterFill 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .rule-on-file .rule-ico {
+    animation: rjCheckPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .check-input:checked + .check-box {
+    animation: rjCheckPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .btn.is-done,
+  .btn.is-copied {
+    animation: rjPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+@keyframes rjPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rjFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rjItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rjRingDraw {
+  from {
+    stroke-dashoffset: var(--ring-c, 360);
+  }
+}
+@keyframes rjMeterFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rjCheckPop {
+  0% {
+    transform: scale(0.72);
+  }
+  55% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes rjPop {
+  0% {
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ------------------------------------------------ Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary::after {
+    display: none;
+  }
+  .btn:hover,
+  .icon-btn:hover,
+  .file-card:hover,
+  .dash-card:hover,
+  .ba-card:hover,
+  .why-card:hover,
+  .price-card:hover,
+  .rule-card:hover,
+  .path-card:hover,
+  .story-shot:hover .story-img-wrap img,
+  .dropzone:hover .dropzone-icon {
+    transform: none;
+  }
+  .page,
+  .form-stage,
+  .paper-wrap,
+  .intake-evidence,
+  .rule-files li,
+  .download-status,
+  .score-ring-fill,
+  .score-meter span,
+  .rule-on-file .rule-ico,
+  .check-input:checked + .check-box,
+  .btn.is-done,
+  .btn.is-copied,
+  .dropzone.drag-over,
+  .dropzone.drag-over .dropzone-icon {
+    animation: none !important;
+  }
+  .dropzone.drag-over {
+    transform: none;
+  }
+  .topbar,
+  .legal-badge,
+  .btn,
+  .icon-btn,
+  .link-btn,
+  .story-img-wrap img,
+  .dropzone,
+  .dropzone-icon,
+  .rule-ico,
+  .check-box,
+  .step-node,
+  .seg-btn,
+  .toggle-track,
+  .toggle-thumb,
+  .file-card,
+  .dash-card,
+  .ba-card,
+  .why-card,
+  .price-card,
+  .rule-card,
+  .path-card,
+  .tl-row {
+    transition: none;
+  }
+}
+
+/* ----------------------------- Opaque fallback when backdrop-filter is absent */
+@supports not ((-webkit-backdrop-filter: blur(12px)) or (backdrop-filter: blur(12px))) {
+  .topbar,
+  .topbar.is-scrolled {
+    background: #f3f6f8;
+    box-shadow: 0 8px 20px -14px rgba(11, 27, 43, 0.25);
+  }
+  .shell-dark .topbar,
+  .shell-dark .topbar.is-scrolled {
+    background: #0b1622;
+  }
+  .bottombar {
+    background: #ffffff;
+  }
+  .stepper-rail {
+    background: rgba(255, 255, 255, 0.94);
+  }
+  .card:not(.score-hero):not(.why-quote):not(.price-paid):not(.support-card):not(.accept-card):not(.card-invalid):not(.download-card) {
+    background: #ffffff;
+  }
+  .card.score-hero {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tier) 9%, #fff), #fff 62%);
+  }
+  .card.support-card {
+    background: linear-gradient(180deg, #f4fbf9, #fff 55%);
+  }
+  .card.accept-card {
+    background: linear-gradient(180deg, #f2fbf9, #fff);
+  }
+  .card.download-card {
+    background: #ffffff;
+  }
+  .rule-card {
+    background: #ffffff;
+  }
+  .rule-card.rule-missing-essential {
+    background: linear-gradient(180deg, #fffbfb 0%, #ffffff 70%);
+  }
+  .rule-card.rule-not-provided {
+    background: #f9fbfc;
+  }
+  .tl-row {
+    background: #ffffff;
+  }
+  .tl-row.tl-undated {
+    background: linear-gradient(180deg, #fffbfb, #fff);
+  }
+  .dash-card,
+  .file-card,
+  .path-card,
+  .intake-evidence,
+  .btn-secondary,
+  .legal-badge {
+    background: #ffffff;
+  }
+  .ba-before {
+    background: linear-gradient(180deg, #f8fafc, #edf2f6);
+  }
+  .also-item {
+    background: rgba(255, 255, 255, 0.92);
+  }
+  .shell-dark .legal-badge {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .hero-flow {
+    background: rgba(15, 30, 44, 0.78);
+  }
+  .btn-ghost-light {
+    background: rgba(20, 38, 54, 0.62);
+  }
+}

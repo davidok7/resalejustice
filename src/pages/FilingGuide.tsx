@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppShell, BottomBar } from '../components/AppShell';
 import { Icon } from '../components/icons';
@@ -68,6 +68,15 @@ export default function FilingGuide() {
   const [missing, setMissing] = useState(false);
   const [showHearing, setShowHearing] = useState(false);
   const [feeAmount, setFeeAmount] = useState<string>('');
+  /* v1.3.0: short 'done' state on the calendar download button. */
+  const [icsDone, setIcsDone] = useState(false);
+  const icsTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (icsTimer.current) clearTimeout(icsTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -154,6 +163,9 @@ export default function FilingGuide() {
       const ok = downloadBlob(blob, `resalejustice-deadlines-${activeCase?.id}.ics`);
       if (!ok) throw new Error('blocked');
       toast('Calendar file downloaded');
+      setIcsDone(true);
+      if (icsTimer.current) clearTimeout(icsTimer.current);
+      icsTimer.current = setTimeout(() => setIcsDone(false), 2400);
     } catch {
       toast("We couldn't create the calendar file. Please try again.", 'error');
     }
@@ -433,7 +445,7 @@ export default function FilingGuide() {
 
       <BottomBar>
         <div className="bottombar-info">3 deadlines · 2 reminders each</div>
-        <button type="button" className="btn btn-primary bottombar-grow" onClick={downloadIcs} data-qa="cta-primary">
+        <button type="button" className={`btn btn-primary bottombar-grow ${icsDone ? 'is-done' : ''}`} onClick={downloadIcs} data-qa="cta-primary">
           <Icon name="calendar" size={18} /> Add the 3 deadlines to your calendar
         </button>
       </BottomBar>

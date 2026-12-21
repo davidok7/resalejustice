@@ -1,7 +1,7 @@
 {
   "name": "resalejustice",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.3.0",
   "type": "module",
   "license": "MIT",
   "description": "ResaleJustice — an evidence pack formatter and timeline builder for Vinted UK sellers. Not legal advice.",

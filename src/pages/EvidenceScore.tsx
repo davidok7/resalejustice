@@ -578,7 +578,7 @@ export default function EvidenceScore() {
               </pre>
               <div className="support-foot">
                 <span className="support-words">{support.wordCount} words</span>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => void onCopy()} data-qa="copy-message">
+                <button type="button" className={`btn btn-secondary btn-sm ${copied ? 'is-copied' : ''}`} onClick={() => void onCopy()} data-qa="copy-message">
                   {copied ? (
                     <>
                       <Icon name="check" size={16} /> Copied!

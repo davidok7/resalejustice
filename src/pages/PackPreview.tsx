@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppShell, BottomBar } from '../components/AppShell';
 import { Icon } from '../components/icons';
@@ -39,6 +39,15 @@ export default function PackPreview() {
   const [tab, setTab] = useState<Tab>('letter');
   const [busy, setBusy] = useState<DownloadKind | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  /* v1.3.0: short 'done' state on the button that just finished a download. */
+  const [doneKind, setDoneKind] = useState<DownloadKind | null>(null);
+  const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (doneTimer.current) clearTimeout(doneTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -110,6 +119,9 @@ export default function PackPreview() {
       update((s) => ({ pack: { ...s.pack, generatedAt: new Date().toISOString() } }));
       const msg = kind === 'zip' ? 'Evidence pack downloaded — check your Downloads folder.' : 'PDF downloaded.';
       setStatus(msg);
+      setDoneKind(kind);
+      if (doneTimer.current) clearTimeout(doneTimer.current);
+      doneTimer.current = setTimeout(() => setDoneKind(null), 2400);
       toast(kind === 'zip' ? 'Evidence pack downloaded' : 'PDF downloaded');
     } catch {
       const msg = "We couldn't build the pack. Please try again.";
@@ -180,7 +192,7 @@ export default function PackPreview() {
                 <span className="pb-file">{tab === 'letter' ? 'letter' : 'timeline'}<span className="fn-ext">pdf</span></span>
                 <span className="pb-tag">Preview</span>
               </div>
-              <div className="paper-wrap">
+              <div className="paper-wrap" key={tab}>
                 {tab === 'letter' ? <LbaPaper ctx={ctx} /> : <TimelinePackPaper ctx={ctx} generatedAt={today} />}
               </div>
             </div>
@@ -301,7 +313,7 @@ export default function PackPreview() {
               <div className="download-links">
                 <button
                   type="button"
-                  className="link-btn"
+                  className={`link-btn ${doneKind === 'letter' ? 'is-done' : ''}`}
                   onClick={() => void handleDownload('letter')}
                   disabled={busy !== null}
                   data-qa="download-letter"
@@ -310,7 +322,7 @@ export default function PackPreview() {
                 </button>
                 <button
                   type="button"
-                  className="link-btn"
+                  className={`link-btn ${doneKind === 'timeline' ? 'is-done' : ''}`}
                   onClick={() => void handleDownload('timeline')}
                   disabled={busy !== null}
                   data-qa="download-timeline"
@@ -340,7 +352,7 @@ export default function PackPreview() {
         <div className="bottombar-info">Free during launch · no payment taken</div>
         <button
           type="button"
-          className="btn btn-primary bottombar-grow"
+          className={`btn btn-primary bottombar-grow ${doneKind === 'zip' ? 'is-done' : ''}`}
           onClick={() => void handleDownload('zip')}
           disabled={busy !== null}
           data-qa="cta-primary"

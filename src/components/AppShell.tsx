@@ -114,6 +114,15 @@ export function AppShell({ variant = 'light', stage, backTo, tone, children }: A
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  /* v1.3.0: frosted sticky header deepens once the page scrolls (.is-scrolled). */
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   /* v1.2.2: tapping the brand on the current page (e.g. home) is a same-route
      Link, so the router never fires ScrollToTop. Scroll back to the top here. */
   const onBrandClick = () => {
@@ -137,7 +146,7 @@ export function AppShell({ variant = 'light', stage, backTo, tone, children }: A
 
   return (
     <div className={`shell shell-${variant} ${stage ? 'has-stage' : ''}`} data-tone={tone}>
-      <header className="topbar">
+      <header className={`topbar ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="topbar-inner container">
           <div className="tb-left">
             {stage ? (
